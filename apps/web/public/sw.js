@@ -26,7 +26,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const { origin, pathname } = new URL(request.url);
-  if (request.method !== "GET" || origin !== self.location.origin || pathname.startsWith("/api/")) return;
+  // An opened API address must be answered below too. The browser already asked for it (navigation preload), and asks again if it is left alone, but Google's answer works only once.
+  if (request.method !== "GET" || origin !== self.location.origin || (pathname.startsWith("/api/") && request.mode !== "navigate")) return;
   if (request.mode === "navigate") {
     // Always the newest page when there is a connection.
     event.respondWith((async () => {

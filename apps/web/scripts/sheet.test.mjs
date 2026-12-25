@@ -50,9 +50,9 @@ function serviceWorker(fetch) {
     caches: { open: () => Promise.resolve(cache), keys: () => Promise.resolve([]), match: (key) => Promise.resolve(kept.get(typeof key === "string" ? key : new URL(key.url).pathname)) },
     self: { location: { origin: "https://a.example" }, addEventListener: (name, run) => (handlers[name] = run), skipWaiting: () => Promise.resolve(), registration: {}, clients: { claim: () => Promise.resolve() } },
   });
-  const ask = async (path, more = {}) => {
+  const ask = async (path, more = {}, preloadResponse = undefined) => {
     let answer = null;
-    handlers.fetch({ request: { url: new URL(path, "https://a.example").href, method: "GET", mode: "cors", ...more }, respondWith: (reply) => (answer = reply) });
+    handlers.fetch({ request: { url: new URL(path, "https://a.example").href, method: "GET", mode: "cors", ...more }, preloadResponse, respondWith: (reply) => (answer = reply) });
     return answer;
   };
   const install = async () => {
@@ -74,6 +74,12 @@ test("without a connection a page becomes the offline page, and nothing from the
   online = false;
   assert.equal(await worker.ask("/organizations/1", page), worker.kept.get("/offline"));
   assert.equal(await worker.ask("/_next/static/css/a.css"), "file /_next/static/css/a.css");
-  for (const [path, more] of [["/api/v1/users/me"], ["/api/v1/auth/callback/google", page], ["/organizations", { method: "POST", ...page }], ["https://b.example/", page], ["/_next/static/b.js"]]) assert.equal(await worker.ask(path, more), null);
+  for (const [path, more] of [["/api/v1/users/me"], ["/organizations", { method: "POST", ...page }], ["https://b.example/", page], ["/_next/static/b.js"]]) assert.equal(await worker.ask(path, more), null);
   assert.equal(worker.kept.size, 2);
+});
+
+test("Google's answer is asked for only once, because it works only once", async () => {
+  const worker = serviceWorker(() => Promise.reject(new Error("asked a second time")));
+  const first = new Response("signed in");
+  assert.equal(await worker.ask("/api/v1/auth/callback/google?code=a&state=b", { mode: "navigate" }, Promise.resolve(first)), first);
 });
