@@ -6,8 +6,6 @@ import { TO_HTTPS } from "@/lib/to-https";
 import "./globals.css";
 
 const anek = localFont({ src: "./fonts/anek-latin.woff2", weight: "400 700", variable: "--font-anek" });
-// The latin file has no taka sign, so it has a small file of its own.
-const taka = localFont({ src: "./fonts/anek-taka.woff2", weight: "400 700", variable: "--font-taka", adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+09F3" }] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,7 +42,7 @@ const THEME = `{
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${anek.variable} ${taka.variable}`} suppressHydrationWarning>
+    <html lang="en" className={anek.variable} suppressHydrationWarning>
       <head>
         <script>{TO_HTTPS}</script>
         <script>{THEME}</script>

@@ -36,7 +36,7 @@ The logo options are in [logo-options.png](logo-options.png). A was chosen: it s
 
 | Rule | Value |
 |---|---|
-| Typeface | Anek Bangla, in the app's own files. Drawn for Bangla and Latin together, with a real ৳. |
+| Typeface | Anek Bangla, in the app's own files. Drawn for Bangla and Latin together, because members' names can be in Bangla. Amounts are written with "Tk". |
 | Type scale | 13, 15 (body in the app), 17, 18, 20, 30, 36 px. The landing page goes to 84. Semibold for headings, never bold. |
 | Numbers | `tabular-nums` always. Right-aligned in tables. |
 | Spacing | Steps of 4. 24 between cards, 24 inside a card (16 on phones). |

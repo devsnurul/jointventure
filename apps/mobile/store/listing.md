@@ -13,11 +13,11 @@ Joint Venture: Group Records
 
 ## App Store keywords (100 at most, not shown to people)
 
-somiti,samity,investment club,shareholder,fund,dues,sports club,treasurer,cooperative,accounts
+savings group,investment club,shareholder,fund,dues,sports club,treasurer,cooperative,accounts
 
 ## Full description
 
-Joint Venture keeps one shared record for people who put money or time together. It is for investment groups, sports clubs, somitis and associations in Bangladesh. It is free and open source.
+Joint Venture keeps one shared record for people who put money or time together. It is for investment groups, sports clubs, savings groups and associations in Bangladesh. It is free and open source.
 
 This app is for the things you do on your phone.
 

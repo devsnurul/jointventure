@@ -20,7 +20,7 @@ export function Welcome() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StageLight />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24, paddingHorizontal: 26, width: "100%", maxWidth: 560, alignSelf: "center" }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24, paddingLeft: 26 + insets.left, paddingRight: 26 + insets.right, width: "100%", maxWidth: 560, alignSelf: "center" }}>
         <View style={{ gap: 26, flexGrow: 1 }}>
           <Mark size={76} join />
           <View style={{ gap: 12 }}>

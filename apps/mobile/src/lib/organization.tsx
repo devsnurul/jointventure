@@ -1,9 +1,10 @@
-import { myOrganizationSchema, organizationDetailsSchema, ruleSchema, type MyOrganization, type OrganizationDetails } from "@cop/contracts";
+import { type MyOrganization, type OrganizationDetails } from "@cop/contracts";
 import { useInfiniteQuery, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import * as SecureStore from "expo-secure-store";
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from "react";
 import { z, type ZodType } from "zod";
 import { partsOf, readRules, type Access, type Parts } from "./access";
+import { appMyOrganizationsSchema, appOrganizationSchema, appRulesSchema } from "./newer";
 import { LAST_ORGANIZATION, useApiQuery, useSession } from "./session";
 
 type Current = Access & { organization: OrganizationDetails; parts: Parts };
@@ -31,7 +32,7 @@ export function useOrganization(): Current {
 
 export function OrganizationsProvider({ children }: { children: ReactNode }) {
   const { api } = useSession();
-  const list = useApiQuery("/organizations", z.array(myOrganizationSchema));
+  const list = useApiQuery("/organizations", appMyOrganizationsSchema);
   const [wanted, setWanted] = useState<string | null>(null);
   const [remembered, setRemembered] = useState(false);
   useEffect(() => {
@@ -47,8 +48,8 @@ export function OrganizationsProvider({ children }: { children: ReactNode }) {
     queryKey: ["organization", id],
     queryFn: async (): Promise<Current> => {
       const [organization, rules] = await Promise.all([
-        api.call("GET", `/organizations/${id}`, organizationDetailsSchema),
-        api.call("GET", `/organizations/${id}/permissions/me`, z.array(ruleSchema)),
+        api.call("GET", `/organizations/${id}`, appOrganizationSchema),
+        api.call("GET", `/organizations/${id}/permissions/me`, appRulesSchema),
       ]);
       const access = readRules(rules);
       return { organization, ...access, parts: partsOf(organization.features, access) };

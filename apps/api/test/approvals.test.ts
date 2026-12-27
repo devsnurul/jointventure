@@ -116,6 +116,8 @@ describe("policies", () => {
     const id = await requestMfaRule(owner);
     expect((await approve(second, id)).data.status).toBe("pending");
     expect((await approve(second, id)).code).toBe("ALREADY_COUNTED");
+    const seenBy = async (who: typeof owner) => ((await who.client.get(url("?status=pending"))).data as unknown as { id: string; decidedByMe: boolean }[]).find((r) => r.id === id)?.decidedByMe;
+    expect([await seenBy(second), await seenBy(third), await seenBy(owner)]).toEqual([true, false, false]);
     await delegate(second, third);
     expect((await approve(third, id, second.membershipId)).code).toBe("ALREADY_COUNTED");
     expect((await approve(third, id)).data.status).toBe("approved");

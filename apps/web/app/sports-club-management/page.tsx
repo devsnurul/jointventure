@@ -55,8 +55,8 @@ export default function SportsClubs() {
             <CardContent>
               <Table
                 head={["Category", "Players", "Fee", "Charged", "Paid", "Still to pay"]}
-                rows={[["Senior", "14", "৳500", "৳7,000", "৳6,000", "৳1,000"], ["Junior", "20", "৳300", "৳6,000", "৳4,900", "৳1,100"]]}
-                foot={["Total", "34", "", "৳13,000", "৳10,900", "৳2,100"]}
+                rows={[["Senior", "14", "Tk 500", "Tk 7,000", "Tk 6,000", "Tk 1,000"], ["Junior", "20", "Tk 300", "Tk 6,000", "Tk 4,900", "Tk 1,100"]]}
+                foot={["Total", "34", "", "Tk 13,000", "Tk 10,900", "Tk 2,100"]}
               />
             </CardContent>
           </Card>

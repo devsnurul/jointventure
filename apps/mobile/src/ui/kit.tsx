@@ -1,10 +1,11 @@
-import { ChevronRight, CloudOff, ExternalLink } from "./icons";
+import { ChevronRight, CloudOff, ExternalLink, X } from "./icons";
 import type { UseInfiniteQueryResult, UseQueryResult } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import * as WebBrowser from "expo-web-browser";
+import { HeaderHeightContext } from "@react-navigation/elements";
 import { useFocusEffect } from "@react-navigation/native";
 import type { LucideIcon } from "lucide-react-native";
-import { Children, Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ORIGIN } from "../env";
@@ -26,8 +27,8 @@ export function Txt({ size = "base", weight = 400, color = "foreground", center,
   const [fontSize, lineHeight] = SIZES[size];
   return <Text {...props} style={[{ fontFamily: font(weight), fontSize, lineHeight, color: colors[color], letterSpacing: fontSize >= 23 ? -0.4 : 0 }, center && { textAlign: "center" }, style]} />;
 }
-/** Digits of one width, so amounts under each other line up. */
-export const Money = ({ style, ...props }: TxtProps) => <Txt weight={600} {...props} style={[{ fontVariant: ["tabular-nums"] }, style]} />;
+/** Digits of one width, so amounts under each other line up. They grow less than words, which wrap; an amount must stay on one line. */
+export const Money = ({ style, ...props }: TxtProps) => <Txt weight={600} maxFontSizeMultiplier={1.3} {...props} style={[{ fontVariant: ["tabular-nums"] }, style]} />;
 export const Heading = (props: TxtProps) => <Txt accessibilityRole="header" size="lg" weight={600} {...props} />;
 
 /** Pulling down loads what is on screen again. Coming back to a tab does it too, when it is older than 30 seconds. */
@@ -35,6 +36,7 @@ export function Screen({ children, top, pad = true, footer }: { children: ReactN
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const queries = useQueryClient();
+  const header = use(HeaderHeightContext) ?? 0;
   const [pulling, setPulling] = useState(false);
   useFocusEffect(useCallback(() => void queries.refetchQueries({ type: "active", stale: true }), [queries]));
   const refresh = async () => {
@@ -43,7 +45,7 @@ export function Screen({ children, top, pad = true, footer }: { children: ReactN
     setPulling(false);
   };
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={header}>
       <ScrollView
         contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void refresh()} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} />}
@@ -53,7 +55,7 @@ export function Screen({ children, top, pad = true, footer }: { children: ReactN
         <View style={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 24, paddingHorizontal: pad ? 20 : 0, paddingTop: top ? 0 : 16, paddingLeft: (pad ? 20 : 0) + insets.left, paddingRight: (pad ? 20 : 0) + insets.right }}>{children}</View>
       </ScrollView>
       {footer && (
-        <View style={{ borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.bar, paddingTop: 12, paddingBottom: 12 + insets.bottom, paddingHorizontal: 20 }}>
+        <View style={{ borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.bar, paddingTop: 12, paddingBottom: 12 + insets.bottom, paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right }}>
           <View style={{ width: "100%", maxWidth: 600, alignSelf: "center" }}>{footer}</View>
         </View>
       )}
@@ -236,12 +238,15 @@ export function Sheet({ title, about, onClose, children }: { title: string; abou
     <Modal transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView style={{ flex: 1, justifyContent: "flex-end" }} behavior="padding">
         <Pressable accessibilityLabel="Close" accessibilityRole="button" onPress={onClose} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim }} />
-        <View accessibilityViewIsModal style={{ maxHeight: "88%", width: "100%", maxWidth: 640, alignSelf: "center", backgroundColor: colors.background, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+        <View accessibilityViewIsModal onAccessibilityEscape={onClose} style={{ maxHeight: "88%", width: "100%", maxWidth: 640, alignSelf: "center", backgroundColor: colors.background, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
           <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: "center", marginTop: 10 }} />
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 22, paddingBottom: 22 + insets.bottom, gap: 18 }}>
-            <View style={{ gap: 4 }}>
-              <Heading size="xl">{title}</Heading>
-              {about && <Txt color="muted">{about}</Txt>}
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 22, paddingBottom: 22 + insets.bottom, paddingLeft: 22 + insets.left, paddingRight: 22 + insets.right, gap: 18 }}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Heading size="xl">{title}</Heading>
+                {about && <Txt color="muted">{about}</Txt>}
+              </View>
+              <View style={{ marginTop: -8, marginRight: -12 }}><IconButton icon={X} label="Close" onPress={onClose} /></View>
             </View>
             {children}
           </ScrollView>
@@ -347,7 +352,7 @@ export function Meter({ part, whole }: { part: string; whole: string }) {
 }
 
 /** Opens a page of the website in the phone's browser. What the app can't do is done there. */
-export const openWebsite = (path: string) => void WebBrowser.openBrowserAsync(`${ORIGIN}${path}`);
+export const openWebsite = (path: string) => void WebBrowser.openBrowserAsync(path.startsWith("https://") ? path : `${ORIGIN}${path}`);
 export const WebRow = ({ title, about, path, left }: { title: string; about?: string; path: string; left?: ReactNode }) => <Row title={title} {...(about ? { about } : {})} {...(left ? { left } : {})} web onPress={() => openWebsite(path)} />;
 
 /** Runs one action at a time and keeps its error. */

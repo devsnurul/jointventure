@@ -32,7 +32,7 @@ function Payments() {
             const parts = spread(BigInt(amount), items);
             const placed = [...parts.values()].reduce((sum, part) => sum + part, 0n);
             if (placed === 0n) throw lineFailure(`${personName} has no unpaid fee left that this could pay. Check that this payment was not sent before.`);
-            if (placed < BigInt(amount)) throw lineFailure(`${personName} owes only ৳${formatTaka(placed.toString())} that no other payment covers. Charge the fee first, or correct the amount.`);
+            if (placed < BigInt(amount)) throw lineFailure(`${personName} owes only Tk ${formatTaka(placed.toString())} that no other payment covers. Charge the fee first, or correct the amount.`);
             return { personId, receivedOn: date, method, reference, lines: [...parts].map(([dueId, part]) => ({ dueId, amount: part.toString() })) };
           }}
         />

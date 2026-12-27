@@ -12,7 +12,7 @@ export function BigAmount({ label, amount, children }: { label: string; amount: 
     <View style={{ gap: 2 }}>
       <Txt color="stageMuted" weight={500}>{label}</Txt>
       {/* It gets smaller before it breaks, because an amount on two lines is easy to misread. */}
-      <Money size="hero" weight={600} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.3} style={{ letterSpacing: -1.2, ...(text.length > 14 ? { fontSize: 34, lineHeight: 42 } : {}) }}>{text}</Money>
+      <Money size="hero" weight={600} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.3} style={{ letterSpacing: -1.2, ...(text.length > 16 ? { fontSize: 34, lineHeight: 42 } : {}) }}>{text}</Money>
       {children}
     </View>
   );
@@ -56,7 +56,7 @@ export function Figures({ items }: { items: { label: string; value: string; note
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 18, columnGap: 16 }}>
       {items.map(({ label, value, note }) => (
-        <View key={label} style={{ flexGrow: 1, flexBasis: value.length > 12 ? "100%" : 128, gap: 1 }}>
+        <View key={label} style={{ flexGrow: 1, flexBasis: value.length > 14 ? "100%" : 128, gap: 1 }}>
           <Txt size="sm" color="muted">{label}</Txt>
           <Money size="xl" numberOfLines={1} adjustsFontSizeToFit>{value}</Money>
           {typeof note === "string" ? <Txt size="sm" color="muted">{note}</Txt> : note}

@@ -12,14 +12,15 @@ import { useTheme } from "./theme";
 export function ApprovalRow({ request: r }: { request: ApprovalRequest }) {
   const go = useGo();
   const mine = useMe().data?.id === r.createdBy;
+  const passed = r.status === "pending" && (mine || r.decidedByMe);
   return (
     <Row
       title={NAMES[r.operation]} about={`${mine ? "You asked" : r.createdByName}, ${hereDay(r.createdAt)}`}
       right={r.amount !== null && <Money>{taka(r.amount)}</Money>}
-      below={(r.overdue || r.status !== "pending" || mine) && (
+      below={(r.overdue || r.status !== "pending" || passed) && (
         <View style={{ flexDirection: "row", gap: 6, paddingTop: 4 }}>
           {r.overdue && <Badge label="Overdue" tone="destructive" />}
-          {r.status !== "pending" ? <Badge label={STATUS[r.status]} tone={r.status === "approved" ? "success" : r.status === "rejected" ? "destructive" : "neutral"} /> : mine && <Badge label="Waiting for others" tone="warning" />}
+          {r.status !== "pending" ? <Badge label={STATUS[r.status]} tone={r.status === "approved" ? "success" : r.status === "rejected" ? "destructive" : "neutral"} /> : passed && <Badge label="Waiting for others" tone="warning" />}
         </View>
       )}
       onPress={() => go.navigate("Approval", { id: r.id, status: r.status })}

@@ -117,7 +117,7 @@ function show(key: string, value: unknown): string {
   if (value === null || value === "") return "None";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value !== "string") return typeof value === "number" ? String(value) : JSON.stringify(value);
-  if (/^(amount|declared|price|value|cost)/i.test(key) && /^-?\d+$/.test(value)) return `৳${formatTaka(value)}`;
+  if (/^(amount|declared|price|value|cost)/i.test(key) && /^-?\d+$/.test(value)) return `Tk\u00a0${formatTaka(value)}`;
   return /^\d{4}-\d\d-\d\dT/.test(value) ? formatDate(value) : value;
 }
 

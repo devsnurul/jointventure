@@ -157,9 +157,10 @@ function Progress({ request: r, roles }: { request: ApprovalRequest; roles: Role
 
 /** The creator can only withdraw. Everyone else can decide, if the API agrees. */
 function Decide({ request: r }: { request: ApprovalRequest }) {
-  const me = useMe().data;
+  const query = useMe();
+  const me = query.data;
   const [asking, setAsking] = useState<"approve" | "reject" | "withdraw" | null>(null);
-  if (!me) return null;
+  if (!me) return <Loaded query={query} rows={1}>{() => null}</Loaded>;
   return (
     <>
       {r.createdBy === me.id ? (
@@ -167,7 +168,7 @@ function Decide({ request: r }: { request: ApprovalRequest }) {
           <Txt size="sm" color="muted" center>You asked for this, so someone else must decide.</Txt>
           <Button label="Withdraw my request" kind="outline" onPress={() => setAsking("withdraw")} />
         </View>
-      ) : (
+      ) : r.decidedByMe ? <Txt size="sm" color="muted" center>You already decided this one. Someone else must decide too.</Txt> : (
         <View style={{ flexDirection: "row", gap: 12 }}>
           <Button label="Reject" kind="outline" icon={X} style={{ flex: 1 }} onPress={() => setAsking("reject")} />
           <Button label="Approve" icon={Check} style={{ flex: 1 }} onPress={() => setAsking("approve")} />
@@ -186,8 +187,8 @@ function Confirm({ request: r, act, close }: { request: ApprovalRequest; act: "a
   const [reason, setReason] = useState("");
   const [as, setAs] = useState("");
   const [tried, setTried] = useState(false);
-  const delegations = useOrgQuery("/approvals/delegations", z.array(delegationSchema)).data ?? [];
-  const forOthers = delegations.filter((d) => d.fromMembershipId !== organization.myMembershipId && (d.operation === null || d.operation === r.operation));
+  const delegations = useOrgQuery("/approvals/delegations", z.array(delegationSchema));
+  const forOthers = (delegations.data ?? []).filter((d) => Date.parse(d.startsAt) <= delegations.dataUpdatedAt && d.fromMembershipId !== organization.myMembershipId && (d.operation === null || d.operation === r.operation));
   const path = `/organizations/${organization.id}/approvals/${r.id}`;
   const body = decisionSchema.safeParse({ decision: act === "reject" ? "reject" : "approve", reason: act === "reject" ? reason : "", onBehalfOf: as || null });
   const run = useAction(async () => {

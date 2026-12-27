@@ -163,7 +163,7 @@ describe("files with old balances", () => {
   });
   const bank = "Growth,2026-06-30,1010,,,,100,\n";
   it.each([
-    [`${bank}Growth,,3000,Rina Akter,,,,99`, 2, "Growth: Debits are ৳100.00"], [`${bank}Growth,,3000,Nobody,,,,100`, 3, "Shareholder: Nobody active"], [`${bank}Growth,,3000,,,,,100`, 3, "Shareholder: Fill in"],
+    [`${bank}Growth,,3000,Rina Akter,,,,99`, 2, "Growth: Debits are Tk 100.00"], [`${bank}Growth,,3000,Nobody,,,,100`, 3, "Shareholder: Nobody active"], [`${bank}Growth,,3000,,,,,100`, 3, "Shareholder: Fill in"],
     [`${bank}Growth,,3000,Karim,,,,50\nGrowth,,3000,Karim,,,,50`, 4, "Shareholder: Karim is here twice"], [`${bank}Growth,,3100,,,,,100`, 2, "Shareholder: Add a line"], [`${bank}Growth,,1500,,Farm,,100,`, 3, "Investment: Write"],
     [`${bank}Growth,,4200,,,,,100`, 3, "Account: 4200 Membership fees can't"], [`${bank}Growth,,Total,,,,100,100`, 3, "Account: Nothing"], [`${bank}Growth,,3000,Karim,,0,,100`, 3, "Units: Write"], [`${bank}Growth,,3000,Karim,,,100,`, 3, "Credit: 3000"],
     [`${bank}Growth,,3000,Karim,,5,,50\nGrowth,,3000,Rina Akter,,,,50`, 2, "Units: Fill them in"], [`${bank}Growth,2026-07-01,3000,Karim,,,,100`, 3, "Date: All"], ["Other,2026-06-30,1010,,,,5,", 2, "Fund: Use"], [",2026-06-30,3000,Karim,,,,5", 2, "Fund: 3000"],

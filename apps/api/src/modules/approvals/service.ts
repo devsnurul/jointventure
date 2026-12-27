@@ -239,12 +239,12 @@ export async function listRequests(db: D1Database, access: Access, status: Appro
     .all<RequestRow & { creator: string }>();
   const { results: decisions } = await db
     .prepare(
-      `SELECT d.request_id, d.step_no, a.name AS actor, b.name AS authority, d.decision, d.reason, d.created_at
+      `SELECT d.request_id, d.step_no, ?3 IN (d.actor_id, d.authority_id) AS mine, a.name AS actor, b.name AS authority, d.decision, d.reason, d.created_at
        FROM approval_decisions d JOIN users a ON a.id = d.actor_id JOIN users b ON b.id = d.authority_id
-       WHERE d.org_id = ? AND d.request_id IN (SELECT value FROM json_each(?)) ORDER BY d.created_at`,
+       WHERE d.org_id = ?1 AND d.request_id IN (SELECT value FROM json_each(?2)) ORDER BY d.created_at`,
     )
-    .bind(access.orgId, JSON.stringify(results.map((r) => r.id)))
-    .all<{ request_id: string; step_no: number; actor: string; authority: string; decision: "approve" | "reject"; reason: string; created_at: number }>();
+    .bind(access.orgId, JSON.stringify(results.map((r) => r.id)), access.userId)
+    .all<{ request_id: string; step_no: number; mine: number; actor: string; authority: string; decision: "approve" | "reject"; reason: string; created_at: number }>();
   return results.map((r) => {
     const steps = JSON.parse(r.steps_json) as ApprovalStep[];
     const hours = steps[r.current_step]?.deadlineHours;
@@ -260,6 +260,7 @@ export async function listRequests(db: D1Database, access: Access, status: Appro
       currentStep: r.current_step,
       steps,
       overdue: r.status === "pending" && hours != null && Date.now() > r.step_started_at + hours * 3_600_000,
+      decidedByMe: decisions.some((d) => d.request_id === r.id && d.mine === 1),
       decisions: decisions
         .filter((d) => d.request_id === r.id)
         .map((d) => ({ step: d.step_no, actorName: d.actor, authorityName: d.authority, decision: d.decision, reason: d.reason, at: new Date(d.created_at).toISOString() })),

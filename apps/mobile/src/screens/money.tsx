@@ -9,9 +9,9 @@ import { add, METHODS, percent, taka, type PaymentMethod } from "../lib/money";
 import { useOrgAll, useOrganization, useOrgPages, useOrgQuery } from "../lib/organization";
 import { useChange } from "../lib/session";
 import { useGo, type RouteOf } from "../navigation";
-import { HeldFunds, Movements, OpenCommitments, Owned, OwnedFigures, useCommitments, useMyShareholders, useStatement } from "../ui/holdings";
+import { HeldFunds, HeldShares, Movements, OpenCommitments, Owned, OwnedFigures, useCommitments, useMyShareholders, useStatement } from "../ui/holdings";
 import { DateField, PickField } from "../ui/inputs";
-import { Badge, Button, Card, Choices, Empty, Failure, Field, fieldError, List, Loaded, Loading, Money as Amount, Notice, Pages, Row, Screen, Section, TextButton, Txt, useAction, WebRow } from "../ui/kit";
+import { Badge, Button, Card, Choices, Empty, Failure, Field, fieldError, List, Loaded, Money as Amount, Notice, Pages, Row, Screen, Section, TextButton, Txt, useAction, WebRow } from "../ui/kit";
 import { BigAmount, Figures, Split } from "../ui/money";
 import { DueRow } from "../ui/records";
 import { useToast } from "../ui/toast";
@@ -94,7 +94,7 @@ function AllFees() {
 function Investing() {
   const { parts, organization, canAll } = useOrganization();
   const holders = useMyShareholders();
-  if (parts.holdings && holders.isPending && !holders.error) return <Loading />;
+  if (parts.holdings && holders.data === undefined) return <Loaded query={holders}>{() => null}</Loaded>;
   return (
     <>
       {holders.mine.map((s) => <MyHoldings key={s.id} id={s.id} named={holders.mine.length > 1} />)}
@@ -113,6 +113,7 @@ function MyHoldings({ id, named }: { id: string; named: boolean }) {
         <>
           <Card><Owned statement={s} named={named} /></Card>
           <Card><OwnedFigures statement={s} /></Card>
+          {s.shares.length > 0 && <Section title="Shares in the organization"><HeldShares statement={s} /></Section>}
           {s.funds.length > 0 && <Section title="My funds"><HeldFunds statement={s} /></Section>}
           {s.movements.length > 0 && (
             <Section title="Money in and out" action={s.movements.length > 5 && <TextButton label={open ? "Show fewer" : `See all ${s.movements.length}`} onPress={() => setOpen(!open)} />}>
@@ -129,10 +130,11 @@ function MyHoldings({ id, named }: { id: string; named: boolean }) {
 function MyCommitments({ mine }: { mine: string[] }) {
   const { canAll } = useOrganization();
   const everyone = canAll("contribution.read");
-  const { data } = useCommitments();
-  const own = (data ?? []).filter((c) => mine.includes(c.shareholderId));
-  const [ownOpen, others] = [openCommitments(own), everyone ? openCommitments((data ?? []).filter((c) => !mine.includes(c.shareholderId))) : []];
+  const query = useCommitments();
+  const own = (query.data ?? []).filter((c) => mine.includes(c.shareholderId));
+  const [ownOpen, others] = [openCommitments(own), everyone ? openCommitments((query.data ?? []).filter((c) => !mine.includes(c.shareholderId))) : []];
   const [all, setAll] = useState(false);
+  if (query.data === undefined) return <Loaded query={query}>{() => null}</Loaded>;
   return (
     <>
       {ownOpen.length > 0 && <Section title="You still have to pay"><OpenCommitments list={ownOpen} /></Section>}
@@ -213,6 +215,7 @@ export function Fund({ route }: RouteOf<"Fund">) {
 export function ReportPayment({ route }: RouteOf<"ReportPayment">) {
   const { poolId, commitmentId } = route.params;
   const people = useOrgQuery("/shareholders", z.array(shareholderSchema));
+  const { parts } = useOrganization();
   const commitments = useCommitments();
   return (
     <Screen>
@@ -220,7 +223,8 @@ export function ReportPayment({ route }: RouteOf<"ReportPayment">) {
         {(all) => {
           const active = all.filter((s) => s.status === "active");
           if (active.length === 0) return <Empty title="No shareholder yet">A payment is always from a registered shareholder. Someone must register you first.</Empty>;
-          if (commitments.isPending && commitments.isFetching) return <Loading />;
+          // Without them the payment would be saved as counting towards nothing.
+          if (parts.commitments && commitments.data === undefined) return <Loaded query={commitments}>{() => null}</Loaded>;
           return <PaymentForm poolId={poolId} people={active} open={openCommitments(commitments.data ?? []).filter((c) => c.poolId === poolId)} first={commitmentId} />;
         }}
       </Loaded>

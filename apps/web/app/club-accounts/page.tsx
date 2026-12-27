@@ -23,9 +23,9 @@ export default function ClubAccounts() {
       lead="For the treasurer of a club, an alumni group or an association. See who paid the membership fee, who still owes, and where every taka went. When your term ends, the books are ready for the next person."
       top={
         <Flow
-          heads={["Came in", "Went out"]} middle={["This year", "৳1,20,000", "in and accounted for"]}
-          from={[{ name: "Member fees", percent: 60, amount: "৳72,000" }, { name: "Sponsors", percent: 25, amount: "৳30,000" }, { name: "Tickets", percent: 15, amount: "৳18,000" }]}
-          to={[{ name: "Events", percent: 40, amount: "৳48,000" }, { name: "Equipment", percent: 25, amount: "৳30,000" }, { name: "Rent", percent: 20, amount: "৳24,000" }, { name: "Still there", percent: 15, amount: "৳18,000" }]}
+          heads={["Came in", "Went out"]} middle={["This year", "Tk 1,20,000", "in and accounted for"]}
+          from={[{ name: "Member fees", percent: 60, amount: "Tk 72,000" }, { name: "Sponsors", percent: 25, amount: "Tk 30,000" }, { name: "Tickets", percent: 15, amount: "Tk 18,000" }]}
+          to={[{ name: "Events", percent: 40, amount: "Tk 48,000" }, { name: "Equipment", percent: 25, amount: "Tk 30,000" }, { name: "Rent", percent: 20, amount: "Tk 24,000" }, { name: "Still there", percent: 15, amount: "Tk 18,000" }]}
         >Example data. One year of a small club, from the first fee to what is left.</Flow>
       }
     >
@@ -37,7 +37,7 @@ export default function ClubAccounts() {
         ]} />
       </Section>
 
-      <Section id="example" title="Charge once. See who still owes." intro="A club has 30 members and a fee of ৳500 a month. The treasurer charges January to everyone in one go.">
+      <Section id="example" title="Charge once. See who still owes." intro="A club has 30 members and a fee of Tk 500 a month. The treasurer charges January to everyone in one go.">
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
@@ -47,8 +47,8 @@ export default function ClubAccounts() {
             <CardContent>
               <Table
                 head={["Members", "Paid", "Still to pay"]}
-                rows={[["22 paid all of it", "৳11,000", "৳0"], ["3 paid ৳300", "৳900", "৳600"], ["5 paid nothing yet", "৳0", "৳2,500"]]}
-                foot={["30 members, ৳15,000", "৳11,900", "৳3,100"]}
+                rows={[["22 paid all of it", "Tk 11,000", "Tk 0"], ["3 paid Tk 300", "Tk 900", "Tk 600"], ["5 paid nothing yet", "Tk 0", "Tk 2,500"]]}
+                foot={["30 members, Tk 15,000", "Tk 11,900", "Tk 3,100"]}
               />
             </CardContent>
           </Card>

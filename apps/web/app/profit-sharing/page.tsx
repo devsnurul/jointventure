@@ -15,14 +15,14 @@ const QUESTIONS: Question[] = [
   ["Is this tax or legal advice?", "No. It shows how the sums work. For tax, and for what the law says when partners have no written agreement, ask an accountant or a lawyer in Bangladesh."],
 ];
 
-const PARTNERS = [{ name: "Rahim", percent: 50, paid: "৳2,00,000", profit: "৳25,000" }, { name: "Karima", percent: 37.5, paid: "৳1,50,000", profit: "৳18,750" }, { name: "Sumon", percent: 12.5, paid: "৳50,000", profit: "৳6,250" }];
+const PARTNERS = [{ name: "Rahim", percent: 50, paid: "Tk 2,00,000", profit: "Tk 25,000" }, { name: "Karima", percent: 37.5, paid: "Tk 1,50,000", profit: "Tk 18,750" }, { name: "Sumon", percent: 12.5, paid: "Tk 50,000", profit: "Tk 6,250" }];
 
 export default function ProfitSharing() {
   return (
     <Page
       {...ABOUT} title="How to split profit when partners paid different amounts" questions={QUESTIONS}
       lead="Work out the profit you really made, decide how much to keep, and split the rest by what each person owns. You can do it on paper. Here are the steps, with every sum written out."
-      top={<Flow from={PARTNERS.map((p) => ({ ...p, amount: p.paid }))} to={PARTNERS.map((p) => ({ ...p, amount: p.profit }))} middle={["Shop", "৳4,00,000", "shares ৳50,000"]}>Example data. Three partners pay in 50%, 37.5% and 12.5% of the money, and get the same parts of the profit.</Flow>}
+      top={<Flow from={PARTNERS.map((p) => ({ ...p, amount: p.paid }))} to={PARTNERS.map((p) => ({ ...p, amount: p.profit }))} middle={["Shop", "Tk 4,00,000", "shares Tk 50,000"]}>Example data. Three partners pay in 50%, 37.5% and 12.5% of the money, and get the same parts of the profit.</Flow>}
     >
       <Section id="steps" title="Split the profit in three steps" intro="Rahim, Karima and Sumon run a shop together. This is their year.">
         <div className="grid gap-4 lg:grid-cols-2">
@@ -52,8 +52,8 @@ export default function ProfitSharing() {
             <CardContent>
               <Table
                 head={["Partner", "Paid in", "Part", "The sum", "Profit"]}
-                rows={[["Rahim", "৳2,00,000", "50%", "50,000 × 2,00,000 ÷ 4,00,000", "৳25,000"], ["Karima", "৳1,50,000", "37.5%", "50,000 × 1,50,000 ÷ 4,00,000", "৳18,750"], ["Sumon", "৳50,000", "12.5%", "50,000 × 50,000 ÷ 4,00,000", "৳6,250"]]}
-                foot={["Total", "৳4,00,000", "100%", "", "৳50,000"]}
+                rows={[["Rahim", "Tk 2,00,000", "50%", "50,000 × 2,00,000 ÷ 4,00,000", "Tk 25,000"], ["Karima", "Tk 1,50,000", "37.5%", "50,000 × 1,50,000 ÷ 4,00,000", "Tk 18,750"], ["Sumon", "Tk 50,000", "12.5%", "50,000 × 50,000 ÷ 4,00,000", "Tk 6,250"]]}
+                foot={["Total", "Tk 4,00,000", "100%", "", "Tk 50,000"]}
               />
             </CardContent>
           </Card>
@@ -61,15 +61,15 @@ export default function ProfitSharing() {
       </Section>
 
       <Section id="capital" title="Keep capital and profit apart" intro="Getting your own money back is not profit.">
-        <p className="max-w-prose text-lg leading-relaxed">Say the partners take ৳1,50,000 out of the bank at the end of the year. Of that, ৳50,000 is the profit above. The other ৳1,00,000 is their own capital coming home, and the business has ৳3,00,000 of capital left. Write them on two lines. If you call all of it profit, the shop looks far better than it is, and next year starts with less money than anyone expected.</p>
+        <p className="max-w-prose text-lg leading-relaxed">Say the partners take Tk 1,50,000 out of the bank at the end of the year. Of that, Tk 50,000 is the profit above. The other Tk 1,00,000 is their own capital coming home, and the business has Tk 3,00,000 of capital left. Write them on two lines. If you call all of it profit, the shop looks far better than it is, and next year starts with less money than anyone expected.</p>
       </Section>
 
       <Section id="cases" title="When the simple split isn't fair">
         <Points items={[
           ["Someone joined in the middle of the year", <>Use units. Divide what the business is worth by the units people hold. That is today&apos;s price, and the new person buys at it. <a href="/investment-club-software#example" className="text-primary font-medium underline underline-offset-4">See the example with Karim</a>.</>],
-          ["One partner does the daily work", "Pay for the work first, as an expense. If Sumon gets ৳10,000 for running the shop, ৳40,000 is left to share: ৳20,000, ৳15,000 and ৳5,000. Sumon takes home ৳15,000 in all."],
+          ["One partner does the daily work", "Pay for the work first, as an expense. If Sumon gets Tk 10,000 for running the shop, Tk 40,000 is left to share: Tk 20,000, Tk 15,000 and Tk 5,000. Sumon takes home Tk 15,000 in all."],
           ["Money and work are both a contribution", "Agree on fixed parts before you start, such as 40% for the person who works and 60% for the one who pays. Write it down and sign it."],
-          ["The sum doesn't come out even", "৳1,00,000 for three equal partners is ৳33,333.34, ৳33,333.33 and ৳33,333.33. One person gets the extra poisha, so the parts still add up."],
+          ["The sum doesn't come out even", "Tk 1,00,000 for three equal partners is Tk 33,333.34, Tk 33,333.33 and Tk 33,333.33. One person gets the extra poisha, so the parts still add up."],
         ]} />
       </Section>
 

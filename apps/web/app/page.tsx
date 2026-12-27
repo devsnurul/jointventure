@@ -14,22 +14,21 @@ import { FEATURE_ART, FEATURE_GLYPHS, Joint, KIND_ART, Phone, STEP_ART } from ".
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { ...OPEN_GRAPH, url: "/" } };
 
-const taka = (poisha: string) => `৳${formatTaka(poisha)}`;
+const taka = (poisha: string) => `Tk\u00a0${formatTaka(poisha)}`;
 
 const KINDS = [
   ["Investment groups", "Pool money, invest it and share the profit.", ["Funds and units", "Investments and their value", "Profit sharing"], "/investment-club-software"],
   ["Sports clubs", "Know who plays, who paid and who came.", ["Member register and fees", "Teams, matches and results", "Attendance at practice"], "/sports-club-management"],
   ["Social and cultural clubs", "Plan the year and keep the cash box honest.", ["Member register and fees", "Event calendar with replies", "Money in and out"], "/club-accounts"],
-  ["Associations and somitis", "Hand clean records to the next committee.", ["Member register and yearly fees", "Committee, now and before", "Meetings and documents"], "/somiti-hisab"],
+  ["Associations and savings groups", "Hand clean records to the next committee.", ["Member register and yearly fees", "Committee, now and before", "Meetings and documents"], "/somiti-hisab"],
 ] as const;
 
 /** The questions that split a group, each with the page that answers it. */
 const ASKED = [
-  ["Who still hasn't paid?", "Charge the fee once. See every name that is still open, down to the last ৳200.", "/club-accounts"],
+  ["Who still hasn't paid?", "Charge the fee once. See every name that is still open, down to the last Tk 200.", "/club-accounts"],
   ["I joined late. What's mine?", "New money buys units at today's value, so the old members keep the gain they made.", "/investment-club-software"],
   ["How do we split this?", "Everyone gets profit by what they own. The parts add up to the last poisha.", "/profit-sharing"],
   ["Who's coming on Friday?", "Yes, no or maybe, in one list. Then who really came.", "/sports-club-management"],
-  ["সমিতির হিসাবটা কার কাছে?", "সবার হিসাব এক জায়গায়। কে দিয়েছেন, কার বাকি, খরচ কোথায় হলো।", "/bn/somiti-hisab"],
 ] as const;
 
 const FEATURES = [
@@ -64,7 +63,7 @@ const QUESTIONS: Question[] = [
   ["Is it ready for real money?", "Not yet. Try it with sample figures first. An independent security test and a review by an accountant have not been done yet."],
   ["Can I use it today?", "It is in early access. You sign in with Google, and for now that works only for people we have invited. We plan to open it to everyone. That needs a published privacy policy first."],
   ["Is there an app for my phone?", "Yes, for Android. You download it from the install page. On an iPhone, you add the site to your home screen, and it opens like an app. An App Store version is not out yet."],
-  ["Does it do loans or somiti savings with interest?", "No. It keeps members, fees, funds and double-entry books. It has no loans, instalments, passbooks or interest."],
+  ["Does it do loans or savings with interest?", "No. It keeps members, fees, funds and double-entry books. It has no loans, instalments, passbooks or interest."],
   ["What does it cost?", "Nothing. It is free for everyone, with no paid version, and the code is public on GitHub. If it helps you, you can buy the maker a coffee."],
   ["Can I be a member of more than one group?", "Yes. One account can belong to several organizations, with a different role in each."],
   ["Can we take our records out?", "Yes. Reports export as CSV files that open in Excel, and your browser can save them as PDF."],
@@ -88,7 +87,7 @@ export default function Home() {
             <div className="grid items-end gap-6 lg:grid-cols-[3fr_2fr] lg:gap-16">
               <h1 className="text-[clamp(2.75rem,7.5vw,5.25rem)] leading-[0.98] font-semibold tracking-[-0.035em]">Your group&apos;s money, clear to everyone in&nbsp;it.</h1>
               <div className="space-y-6 lg:pb-2">
-                <p className="text-muted-foreground text-lg leading-relaxed">One free, shared record for investment groups, sports clubs, somitis and associations in Bangladesh. See who paid in, where the money went, and what each person gets back or still owes.</p>
+                <p className="text-muted-foreground text-lg leading-relaxed">One free, shared record for investment groups, sports clubs, savings groups and associations in Bangladesh. See who paid in, where the money went, and what each person gets back or still owes.</p>
                 <EarlyAccess><Button asChild size="lg" variant="ghost" className="max-sm:px-0"><a href="#how">How it works</a></Button></EarlyAccess>
               </div>
             </div>
@@ -99,10 +98,10 @@ export default function Home() {
 
         <div className="mx-auto max-w-6xl space-y-24 px-4 pt-16 pb-24 sm:space-y-36 sm:px-8 sm:pt-24 sm:pb-36">
           <section aria-labelledby="asked" className="space-y-10">
-            <Heading id="asked" title="Five questions that split good groups">Often it isn&apos;t the money that splits a group. It&apos;s that nobody can check the answer.</Heading>
+            <Heading id="asked" title="Four questions that split good groups">Often it isn&apos;t the money that splits a group. It&apos;s that nobody can check the answer.</Heading>
             <ul className="divide-y border-y">
               {ASKED.map(([question, answer, href]) => (
-                <li key={href} lang={href.startsWith("/bn") ? "bn" : undefined}>
+                <li key={href}>
                   <Link href={href} prefetch={false} className="group grid items-center gap-x-10 gap-y-2 py-6 md:grid-cols-[1fr_1fr_auto]">
                     <span className="text-2xl leading-snug font-semibold tracking-tight underline-offset-4 group-hover:underline sm:text-3xl">{question}</span>
                     <span className="text-muted-foreground leading-relaxed">{answer}</span>
@@ -213,21 +212,21 @@ function Preview() {
         <CardContent className="space-y-6">
           <div>
             <p className="text-muted-foreground text-sm">Worth now</p>
-            <p className="text-4xl leading-tight font-semibold tracking-tight">৳1,14,000.00</p>
+            <p className="text-4xl leading-tight font-semibold tracking-tight">Tk 1,14,000.00</p>
           </div>
           <Parts />
-          <Facts items={[["Cash", "৳28,000.00"], ["Capital paid in", "৳1,00,000.00"], ["Investments, value now", "৳86,000.00"], ["Profit that can be shared", "৳8,000.00"], ["Gain on paper, not realized", "৳6,000.00"]]} />
+          <Facts items={[["Cash", "Tk 28,000.00"], ["Capital paid in", "Tk 1,00,000.00"], ["Investments, value now", "Tk 86,000.00"], ["Profit that can be shared", "Tk 8,000.00"], ["Gain on paper, not realized", "Tk 6,000.00"]]} />
           <Table
             head={["Shareholder", "Units", "Part", "Paid", "Still to pay"]}
-            rows={EXAMPLE.map((p) => [p.name, p.percent * 10, `${p.percent}.00%`, taka(p.paid), p.name === "Imran" ? "৳5,000.00" : "৳0.00"])}
-            foot={["Total", "1,000", "100.00%", "৳1,00,000.00", "৳5,000.00"]}
+            rows={EXAMPLE.map((p) => [p.name, p.percent * 10, `${p.percent}.00%`, taka(p.paid), p.name === "Imran" ? "Tk 5,000.00" : "Tk 0.00"])}
+            foot={["Total", "1,000", "100.00%", "Tk 1,00,000.00", "Tk 5,000.00"]}
           />
         </CardContent>
       </Card>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:max-lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle><h3>Share ৳8,000.00 of profit</h3></CardTitle>
+            <CardTitle><h3>Share Tk 8,000.00 of profit</h3></CardTitle>
             <CardDescription>Example data. Nusrat asked, so she can&apos;t approve it.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">

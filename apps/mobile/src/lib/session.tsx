@@ -1,4 +1,4 @@
-import { doneSchema, meSchema, type Me } from "@cop/contracts";
+import { doneSchema, type Me } from "@cop/contracts";
 import { QueryClient, QueryClientProvider, focusManager, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
@@ -10,6 +10,7 @@ import { APP_VERSION, ORIGIN } from "../env";
 import { InCheck, OverSheets } from "../ui/over-sheet";
 import { StepUpSheet, type StepUpRequest } from "../ui/step-up";
 import { ApiFailure, codeOf, createApi, retry, type Api, type Method } from "./api";
+import { appMeSchema } from "./newer";
 import { signIn, toBase64url, type Phone } from "./sign-in";
 
 const TOKEN = "session";
@@ -64,7 +65,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     queries.clear();
     setEnded(byItself);
     setState("out");
-    await Promise.all([SecureStore.deleteItemAsync(TOKEN), SecureStore.deleteItemAsync(LAST_ORGANIZATION)]);
+    // When the phone can't delete one, the server must still end the session.
+    await Promise.allSettled([SecureStore.deleteItemAsync(TOKEN), SecureStore.deleteItemAsync(LAST_ORGANIZATION)]);
   }, [ask, queries]);
 
   const api = useMemo(
@@ -81,10 +83,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [ask, leave],
   );
 
-  const save = useCallback(async (value: string) => {
+  /** `old` is the token this one takes the place of. False when the person signed out, or someone else signed in, in the meantime. */
+  const save = useCallback(async (value: string, old: string | null) => {
     // Not copied to a new phone with a backup.
-    await SecureStore.setItemAsync(TOKEN, value, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+    const write = (text: string) => SecureStore.setItemAsync(TOKEN, text, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+    if (token.current !== old) return false;
+    await write(value);
+    if (token.current !== old) {
+      await (token.current === null ? SecureStore.deleteItemAsync(TOKEN) : write(token.current));
+      return false;
+    }
     token.current = value;
+    return true;
   }, []);
 
   useEffect(() => {
@@ -103,7 +113,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const value = await signIn(api, phone);
     if (value === null) return;
     api.forget();
-    await save(value);
+    if (!(await save(value, null))) return;
     setEnded(false);
     setState("in");
   }, [api, save]);
@@ -115,7 +125,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (old) await api.direct("POST", "/auth/logout", doneSchema, { token: old }).catch(() => undefined);
   }, [api, leave]);
 
-  const loadMe = useCallback(() => queries.fetchQuery({ queryKey: ["me"], queryFn: () => api.call("GET", "/users/me", meSchema) }), [api, queries]);
+  const loadMe = useCallback(() => queries.fetchQuery({ queryKey: ["me"], queryFn: () => api.call("GET", "/users/me", appMeSchema) }), [api, queries]);
 
   /** For someone without 2FA. The new session must belong to the same person, and replaces the old one. */
   const signInAgain = useCallback(async () => {
@@ -123,13 +133,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const me = await loadMe();
     const value = await signIn(api, phone, true);
     if (value === null || old === null) throw new ApiFailure("CLOSED", "You closed the browser before it finished, so nothing was changed.");
-    const now = await api.direct("GET", "/users/me", meSchema, { token: value });
+    const now = await api.direct("GET", "/users/me", appMeSchema, { token: value });
     if (now.id !== me.id) {
       await api.direct("POST", "/auth/logout", doneSchema, { token: value }).catch(() => undefined);
       throw new ApiFailure("OTHER_PERSON", `That was another account. Sign in as ${me.email} to continue.`);
     }
+    if (!(await save(value, old))) {
+      await api.direct("POST", "/auth/logout", doneSchema, { token: value }).catch(() => undefined);
+      throw new ApiFailure("SIGNED_OUT", "You are signed out.");
+    }
     replaced.current = old;
-    await save(value);
     await api.direct("POST", "/auth/logout", doneSchema, { token: old }).catch(() => undefined);
   }, [api, loadMe, save]);
 
@@ -159,7 +172,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export const useMe = () => {
   const { api } = useSession();
-  return useQuery<Me>({ queryKey: ["me"], queryFn: () => api.call("GET", "/users/me", meSchema) });
+  return useQuery<Me>({ queryKey: ["me"], queryFn: () => api.call("GET", "/users/me", appMeSchema) });
 };
 
 export function useApiQuery<T extends ZodType>(path: string, schema: T, enabled = true) {
@@ -168,7 +181,7 @@ export function useApiQuery<T extends ZodType>(path: string, schema: T, enabled 
 }
 
 /** After one of these, what is on screen is not true any more. */
-const OUTDATED = ["ALREADY_DECIDED", "CHANGED", "EVENT_CHANGED", "NOT_FOUND"];
+const OUTDATED = ["ALREADY_COUNTED", "ALREADY_DECIDED", "CHANGED", "EVENT_CHANGED", "NOT_FOUND"];
 
 /** Runs a change, then loads again what is on screen. */
 export function useChange() {

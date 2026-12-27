@@ -90,7 +90,7 @@ export function RequestUpload<T extends object>({ about, head, sample, name, pat
   const wrong = rows.filter((r) => r.error).length;
   const ready = rows.length > 0 && wrong === 0 && rows.length <= MAX_MONEY_LINES;
   const amounts = rows.flatMap((r) => (r.value && "amount" in r.value && typeof r.value.amount === "string" ? [r.value.amount] : []));
-  const total = amounts.length > 0 ? `, ৳${formatTaka(add(amounts).toString())} together` : "";
+  const total = amounts.length > 0 ? `, Tk ${formatTaka(add(amounts).toString())} together` : "";
   const count = (kind: Answer["kind"]) => [...answers.values()].filter((a) => a.kind === kind).length;
   const [sent, already, failed] = [count("sent"), count("already"), count("refused")];
   const problems = rows.map((r) => ({ line: r.line, error: answers.get(r.line)?.about || null }));

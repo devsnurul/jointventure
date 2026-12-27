@@ -26,9 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version }
+      - if: startsWith(github.ref, 'refs/tags/')
+        name: The tag and the app have the same version
+        run: test "$GITHUB_REF_NAME" = "mobile-v$(node -p "require('./app.json').expo.version")"
       - run: npm ci --workspaces=false
       - run: npm run typecheck
       - run: npm test
@@ -40,10 +43,10 @@ jobs:
     outputs:
       sums: ${{ steps.files.outputs.sums }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version }
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci --workspaces=false
       - run: npx expo prebuild --no-install -p android
@@ -59,7 +62,7 @@ jobs:
           cd "$RUNNER_TEMP/out" && sums=$(sha256sum *) && echo "$sums"
           { echo "sums<<END"; echo "$sums"; echo "END"; } >> "$GITHUB_OUTPUT"
           echo "$sums" | sed 's/^/::notice::/'
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: android-unsigned, path: "${{ runner.temp }}/out" }
 
   # Its own job, because it runs someone else's action, which must never touch the files that get signed.
@@ -68,10 +71,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version }
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci --workspaces=false
       - run: npx expo prebuild --no-install -p android
@@ -89,7 +92,7 @@ jobs:
           working-directory: apps/mobile
           script: sh scripts/start-check.sh "$RUNNER_TEMP/screens" android/app/build/outputs/apk/release/app-release.apk
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: screens-android, path: "${{ runner.temp }}/screens" }
 
   ios:
@@ -97,8 +100,8 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version }
       - run: npm ci --workspaces=false
       - run: npx expo prebuild --no-install -p ios
@@ -120,7 +123,7 @@ jobs:
           xcrun simctl spawn "$id" launchctl list | grep -q space.jointventure.app || { echo "::error::The app stopped"; exit 1; }
           echo "::notice::iPhone simulator: the app is still running after 25 seconds"
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: screens-ios, path: "${{ runner.temp }}/screens" }
 
   # Only for a tag: a public place the owner can fetch the unsigned files from.
@@ -134,7 +137,7 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { path: got }
       # The sums come from the job that built the files, so no other job can swap a file.
       - env:

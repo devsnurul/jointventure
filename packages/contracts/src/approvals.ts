@@ -67,6 +67,8 @@ export const approvalRequestSchema = z.object({
   currentStep: z.number().int(),
   steps: z.array(approvalStepSchema),
   overdue: z.boolean(),
+  /** The person who asks already decided, or someone did for them, so it no longer waits for them. */
+  decidedByMe: z.boolean().optional(),
   decisions: z.array(z.object({ step: z.number().int(), actorName: z.string(), authorityName: z.string(), decision: z.enum(["approve", "reject"]), reason: z.string(), at: z.iso.datetime() })),
 });
 export type ApprovalRequest = z.infer<typeof approvalRequestSchema>;

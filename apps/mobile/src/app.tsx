@@ -11,14 +11,14 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { approvalListSchema } from "@cop/contracts";
 import type { LucideIcon } from "lucide-react-native";
-import { Component, useEffect, useMemo, type ComponentType, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { tabsFor, type TabName } from "./lib/access";
+import { tabsFor, waitsForMe, type TabName } from "./lib/access";
 import { codeOf } from "./lib/api";
 import { OrganizationsProvider, useOrganization, useOrganizations, useOrgQuery } from "./lib/organization";
 import { SessionProvider, useMe, useSession } from "./lib/session";
-import type { Screens, Tabs } from "./navigation";
+import { useGo, type Screens, type Tabs } from "./navigation";
 import { Account } from "./screens/account";
 import { Approval, Approvals } from "./screens/approvals";
 import { Event, Events } from "./screens/events";
@@ -90,6 +90,21 @@ function Gate() {
   );
 }
 
+/** A page about one record. When its organization is gone or another one is chosen, there is nothing left to show, so it goes home. */
+function inOrganization<P extends object>(Page: ComponentType<P>) {
+  return function InOrganization(props: P) {
+    const { chosen, load } = useOrganizations();
+    const go = useGo();
+    const [opened] = useState(chosen?.id);
+    const other = chosen?.id !== opened;
+    useEffect(() => {
+      if (other) go.reset({ index: 0, routes: [{ name: "Main" }] });
+    }, [other, go]);
+    return other || !load.data ? <Screen><Loading /></Screen> : <Page {...props} />;
+  };
+}
+const [ApprovalPage, FundPage, PaymentPage, EventPage, PersonPage] = [inOrganization(Approval), inOrganization(Fund), inOrganization(ReportPayment), inOrganization(Event), inOrganization(Person)];
+
 const Stack = createNativeStackNavigator<Screens>();
 function Pages() {
   const { colors } = useTheme();
@@ -97,11 +112,11 @@ function Pages() {
     <Stack.Navigator screenOptions={{ headerTintColor: colors.primary, headerTitleStyle: { fontFamily: font(600), fontSize: 19, color: colors.foreground }, headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="Main" component={Main} options={{ headerShown: false }} />
       <Stack.Screen name="Organizations" component={Organizations} options={{ title: "My organizations" }} />
-      <Stack.Screen name="Approval" component={Approval} options={{ title: "Request" }} />
-      <Stack.Screen name="Fund" component={Fund} options={({ route }) => ({ title: route.params.name })} />
-      <Stack.Screen name="ReportPayment" component={ReportPayment} options={{ title: "Report money paid in" }} />
-      <Stack.Screen name="Event" component={Event} options={{ title: "Event" }} />
-      <Stack.Screen name="Person" component={Person} options={({ route }) => ({ title: route.params.name })} />
+      <Stack.Screen name="Approval" component={ApprovalPage} options={{ title: "Request" }} />
+      <Stack.Screen name="Fund" component={FundPage} options={({ route }) => ({ title: route.params.name })} />
+      <Stack.Screen name="ReportPayment" component={PaymentPage} options={{ title: "Report money paid in" }} />
+      <Stack.Screen name="Event" component={EventPage} options={{ title: "Event" }} />
+      <Stack.Screen name="Person" component={PersonPage} options={({ route }) => ({ title: route.params.name })} />
       <Stack.Screen name="Notifications" component={Notifications} />
       <Stack.Screen name="NotificationChoices" component={NotificationChoices} options={{ title: "Email and SMS" }} />
       <Stack.Screen name="Account" component={Account} options={{ title: "My account" }} />
@@ -127,7 +142,7 @@ function Main() {
 /** With the bar to change the organization, so nobody gets stuck in one that does not open. */
 function Framed({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  return <Screen top={<View style={{ marginBottom: 20 }}><StageLight /><View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 14 }}><TopBar /></View></View>}>{children}</Screen>;
+  return <Screen top={<View style={{ marginBottom: 20 }}><StageLight /><View style={{ paddingTop: insets.top + 8, paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right, paddingBottom: 14 }}><TopBar /></View></View>}>{children}</Screen>;
 }
 
 function NoAccess({ name }: { name: string }) {
@@ -144,7 +159,7 @@ function OrganizationTabs() {
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
   const me = useMe().data?.id;
-  const waiting = (useOrgQuery("/approvals?status=pending", approvalListSchema).data ?? []).filter((r) => r.createdBy !== me).length;
+  const waiting = (useOrgQuery("/approvals?status=pending", approvalListSchema).data ?? []).filter((r) => waitsForMe(r, me)).length;
   return (
     <Tab.Navigator
       screenOptions={{

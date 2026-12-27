@@ -52,6 +52,8 @@ export function createApi({ origin, fetch, newKey, getToken, isReplaced, onRefus
   const unanswered = new Map<string, string>();
   /** Several requests can need the same check at the same moment. The person is asked once. */
   let asking: Promise<void> | null = null;
+  /** Changes with each sign-in, so a late answer to one person never asks, or acts for, the next. */
+  let person = {};
 
   /** `as` is another token than the current one, or none. Then a refusal says nothing about the current one. */
   async function send(method: Method, path: string, body: unknown, key: string | null, as?: { token: string | null; headers?: Record<string, string> }): Promise<unknown> {
@@ -95,6 +97,7 @@ export function createApi({ origin, fetch, newKey, getToken, isReplaced, onRefus
   }
 
   async function request(method: Method, path: string, body?: unknown): Promise<unknown> {
+    const who = person;
     const command = method === "POST" ? `${path} ${JSON.stringify(body)}` : null;
     const key = command === null ? null : (unanswered.get(command) ?? newKey());
     if (command !== null && key !== null) unanswered.set(command, key);
@@ -115,11 +118,13 @@ export function createApi({ origin, fetch, newKey, getToken, isReplaced, onRefus
       return await attempt();
     } catch (error) {
       const code = codeOf(error);
-      if (!isCheck(code)) throw error;
+      const gone = () => who !== person || getToken() === null;
+      if (!isCheck(code) || gone()) throw error;
       asking ??= confirm(code).finally(() => {
         asking = null;
       });
       await asking;
+      if (gone()) throw error;
       if (command !== null && key !== null) unanswered.set(command, key);
       return attempt();
     }
@@ -140,6 +145,9 @@ export function createApi({ origin, fetch, newKey, getToken, isReplaced, onRefus
       return read(schema, read(answer, await send(method, path, body, method === "GET" ? null : newKey(), as)).data);
     },
     /** For the next person who signs in. */
-    forget: () => unanswered.clear(),
+    forget: () => {
+      unanswered.clear();
+      person = {};
+    },
   };
 }

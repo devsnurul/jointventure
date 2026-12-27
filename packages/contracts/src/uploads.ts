@@ -97,7 +97,7 @@ export function parseContributions(file: SheetFile, today: string, shareholders:
     if (!fund || sameName) return `Fund: Use one of these: ${funds.map((f) => f.name).join(", ")}.`;
     const owed = open.filter((c) => c.poolId === fund.id && c.shareholderId === who.id && c.left > 0n);
     const fits = owed.find((c) => c.left >= BigInt(amount));
-    if (owed.length > 0 && !fits) return `Amount: ${who.name} still owes ৳${formatTaka(String(owed[0]?.left))} here. Put that on one line, and the rest on another with its own reference.`;
+    if (owed.length > 0 && !fits) return `Amount: ${who.name} still owes Tk ${formatTaka(String(owed[0]?.left))} here. Put that on one line, and the rest on another with its own reference.`;
     if (fits) fits.left -= BigInt(amount);
     return { poolId: fund.id, shareholderId: who.id, commitmentId: fits?.id ?? null };
   });
@@ -182,7 +182,7 @@ export function parseEntries(file: SheetFile, accounts: { id: string; code: stri
     const [fund, sameName] = said.fund ? funds.filter((f) => plain(f.name) === plain(said.fund)) : [];
     if (said.fund && (!fund || sameName)) return wrong(`Fund: ${funds.length > 0 ? `Use one of these, or leave it empty: ${funds.map((f) => f.name).join(", ")}.` : "Leave it empty. There is no fund you can choose."}`);
     if (lines.length < 2 || lines.length > 100) return wrong("An entry needs 2 to 100 lines. Give all lines of one entry the same number.");
-    if (debits !== credits) return wrong(`Debits are ৳${formatTaka(String(debits))} and credits are ৳${formatTaka(String(credits))}. They must be equal.`);
+    if (debits !== credits) return wrong(`Debits are Tk ${formatTaka(String(debits))} and credits are Tk ${formatTaka(String(credits))}. They must be equal.`);
     const key = `${said.date} ${debits} ${said.description.toLowerCase()}`;
     const before = seen.get(key);
     if (before) return wrong(`The entry on line ${before} has the same date, description and total. If this is another one, change its description.`);
@@ -275,7 +275,7 @@ export function parseOpening(file: SheetFile, today: string, known: {
     if (given < owners.length && fund?.ownershipMode === "fixed") return wrong(`Units: ${fund.name} has fixed shares, so every shareholder needs a number of units.`);
     if (given > 0 && given < owners.length) return wrong("Units: Fill them in for every shareholder of this fund, or for nobody.");
     if (lines.length < 2 || lines.length > MAX_OPENING_LINES) return wrong(`The balances of one fund, or of the organization itself, need 2 to ${MAX_OPENING_LINES} lines.`);
-    if (debits !== credits) return wrong(`${fund?.name ?? "The organization itself"}: Debits are ৳${formatTaka(String(debits))} and credits are ৳${formatTaka(String(credits))}. They must be equal.`);
+    if (debits !== credits) return wrong(`${fund?.name ?? "The organization itself"}: Debits are Tk ${formatTaka(String(debits))} and credits are Tk ${formatTaka(String(credits))}. They must be equal.`);
     return { line: first, shown, more, value: { poolId: fund?.id ?? null, date, amount: String(debits), lines }, error: null };
   });
   return { rows: read, unused };

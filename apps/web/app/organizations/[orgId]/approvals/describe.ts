@@ -50,7 +50,7 @@ const asText = (value: unknown) => (typeof value === "string" ? value : "");
 export function describeTiers(tiers: Tiers, roles: Role[]) {
   return tiers
     .map((tier) => {
-      const limit = tier.upTo ? `Up to ৳${formatTaka(tier.upTo)}: ` : tiers.length > 1 ? "Above that: " : "";
+      const limit = tier.upTo ? `Up to Tk ${formatTaka(tier.upTo)}: ` : tiers.length > 1 ? "Above that: " : "";
       return limit + describeSteps(tier.steps, roles);
     })
     .join(" ");
@@ -77,7 +77,7 @@ export function describe({ operation, payload }: ApprovalRequest, roles: Role[])
       return payload.requireMfa ? "Require 2FA for every member" : "Stop requiring 2FA for every member";
     case "journal_entry": {
       const lines = payload.lines as { account: string; debit: string | null; credit: string | null }[];
-      return `${asText(payload.date)}, ${asText(payload.description)}. ${lines.map((l) => `${l.account}: ${l.debit ? "debit" : "credit"} ৳${formatTaka(l.debit ?? l.credit ?? "0")}`).join("; ")}`;
+      return `${asText(payload.date)}, ${asText(payload.description)}. ${lines.map((l) => `${l.account}: ${l.debit ? "debit" : "credit"} Tk ${formatTaka(l.debit ?? l.credit ?? "0")}`).join("; ")}`;
     }
     case "opening_balance": {
       const lines = payload.lines as { account: string; shareholder: string | null; investment: string | null; units: string | null; debit: string | null; credit: string | null }[];

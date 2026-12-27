@@ -14,9 +14,9 @@ describe("money", () => {
     expect(groupWhole(9007199254740993n)).toBe("9,00,71,99,25,47,40,993");
   });
   it("never loses a poisha", () => {
-    expect(taka("900719925474099301")).toBe("৳9,00,71,99,25,47,40,993.01");
-    expect(taka("123456789")).toBe("৳12,34,567.89");
-    expect(taka("-5")).toBe("-৳0.05");
+    expect(taka("900719925474099301")).toBe("Tk\u00a09,00,71,99,25,47,40,993.01");
+    expect(taka("123456789")).toBe("Tk\u00a012,34,567.89");
+    expect(taka("-5")).toBe("-Tk\u00a00.05");
     expect(taka(0n)).toBe(taka("0"));
   });
   it("cuts shares, so they never add up to more than the whole", () => {

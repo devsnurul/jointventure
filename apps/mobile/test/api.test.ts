@@ -72,6 +72,13 @@ describe("the API client", () => {
     expect(sent[1]!.headers.Authorization).toBe("Bearer second");
   });
 
+  it("never asks the next person to confirm a command of the one before", async () => {
+    const { api, sent, phone } = setUp([() => (api.forget(), (phone.token = "someone else"), refuse(403, "STEP_UP_REQUIRED"))]);
+    await expect(api.call("POST", "/decide", id, {})).rejects.toMatchObject({ code: "STEP_UP_REQUIRED" });
+    expect(phone.asked).not.toHaveBeenCalled();
+    expect(sent).toHaveLength(1);
+  });
+
   it("asks once when two requests need the check", async () => {
     const { api, phone } = setUp([refuse(403, "STEP_UP_REQUIRED"), refuse(403, "STEP_UP_REQUIRED"), ok({ id: "1" }), ok({ id: "2" })]);
     await Promise.all([api.call("POST", "/a", id, {}), api.call("POST", "/b", id, {})]);

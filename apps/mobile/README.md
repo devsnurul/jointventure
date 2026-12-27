@@ -37,7 +37,7 @@ The address must be `https`: a release build refuses anything else. That server 
 
 `android/` and `ios/` are made by `npx expo prebuild --no-install -p android` (or `ios`) and are not in Git. Change `app.json` instead. `.github/workflows/mobile.yml` builds both.
 
-For each release, raise `version` in `app.json`, and also `android.versionCode` and `ios.buildNumber`. A store never accepts the same number twice.
+For each release, raise `version` in `app.json`, and also `android.versionCode` and `ios.buildNumber`. A store never accepts the same number twice. The tag must be `mobile-v` and the same version, or the workflow stops. After a dependency changed, run `node scripts/licences.mjs`.
 
 ### Sign the Android app
 
@@ -62,7 +62,11 @@ apksigner verify --print-certs joint-venture.apk
 jarsigner -keystore joint-venture.keystore -signedjar joint-venture.aab joint-venture-unsigned.aab joint-venture
 ```
 
-The `.apk` is for the website, the `.aab` for Google Play.
+The `.apk` is for the website, the `.aab` for Google Play. For the website, put the `.apk` in the download storage under a name with its version, such as `joint-venture-1.0.1.apk`, change the four values in `apps/web/lib/mobile-app.ts`, and deploy the website. Installed apps read `/mobile.json` and then tell people about it:
+
+```sh
+npx wrangler r2 object put cop-downloads-production/joint-venture-1.0.1.apk --file joint-venture.apk --remote
+```
 
 ## What each store needs
 

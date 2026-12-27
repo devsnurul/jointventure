@@ -53,10 +53,10 @@ const People = ({ parts, className }: { parts: Part[]; className?: string }) => 
     ))}
   </ul>
 );
-const example = (amount: "paid" | "profit") => EXAMPLE.map((p) => ({ ...p, amount: `৳${formatTaka(p[amount]).replace(".00", "")}` }));
+const example = (amount: "paid" | "profit") => EXAMPLE.map((p) => ({ ...p, amount: `Tk\u00a0${formatTaka(p[amount]).replace(".00", "")}` }));
 
 /** Money that comes together on the left and goes apart on the right. Without other words, it is the example on the first page. */
-export function Flow({ from = example("paid"), to = example("profit"), heads = ["Paid in", "Profit"], middle = ["Shop fund", "৳1,00,000", "earned ৳8,000"], children = "Example data. Four people pay in different amounts, and the profit is split in the same proportions." }: {
+export function Flow({ from = example("paid"), to = example("profit"), heads = ["Paid in", "Profit"], middle = ["Shop fund", "Tk 1,00,000", "earned Tk 8,000"], children = "Example data. Four people pay in different amounts, and the profit is split in the same proportions." }: {
   from?: Part[]; to?: Part[]; heads?: [string, string]; middle?: [string, string, string]; children?: string;
 }) {
   return (

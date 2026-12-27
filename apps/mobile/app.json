@@ -2,7 +2,7 @@
   "expo": {
     "name": "Joint Venture",
     "slug": "joint-venture",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "scheme": "space.jointventure.app",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     "platforms": ["ios", "android", "web"],
     "android": {
       "package": "space.jointventure.app",
-      "versionCode": 1,
+      "versionCode": 2,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
@@ -30,7 +30,7 @@
     },
     "ios": {
       "bundleIdentifier": "space.jointventure.app",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "supportsTablet": true,
       "config": { "usesNonExemptEncryption": false }
     },

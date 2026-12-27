@@ -1,7 +1,8 @@
 type Fetcher = { fetch(request: Request): Promise<Response> };
 type Files = { get(name: string): Promise<{ body: ReadableStream; size: number; httpEtag: string } | null> };
 
-const APK = "/download/joint-venture.apk";
+/** Each version has its own name, so nobody gets an older file from a cache. The name without a number was the first one. */
+const APK = /^\/download\/(joint-venture(?:-\d+\.\d+\.\d+)?\.apk)$/;
 
 /** Runs only for the paths in "run_worker_first" in wrangler.jsonc, and when no file has the address. Every other file is served without it. */
 const worker = {
@@ -9,11 +10,12 @@ const worker = {
     const url = new URL(request.url);
     // The API shares this hostname, so session cookies are first-party and no CORS is needed. AI apps look for the second kind at the root of the site.
     if (/^\/(api\/|\.well-known\/oauth-)/.test(url.pathname)) return env.API.fetch(request);
-    // Too large for the site's own files. Only this one name is ever read from the storage.
-    const apk = url.pathname === APK && (request.method === "GET" || request.method === "HEAD") ? await env.DOWNLOADS?.get("joint-venture.apk") : null;
+    // Too large for the site's own files. Only the app's own names are ever read from the storage.
+    const name = request.method === "GET" || request.method === "HEAD" ? APK.exec(url.pathname)?.[1] : undefined;
+    const apk = name ? await env.DOWNLOADS?.get(name) : null;
     if (apk) {
       const headers = {
-        "Content-Type": "application/vnd.android.package-archive", "Content-Disposition": 'attachment; filename="joint-venture.apk"',
+        "Content-Type": "application/vnd.android.package-archive", "Content-Disposition": `attachment; filename="${name}"`,
         "Content-Length": String(apk.size), "ETag": apk.httpEtag, "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff",
       };
       if (request.method === "GET") return new Response(apk.body, { headers });

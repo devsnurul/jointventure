@@ -1,4 +1,4 @@
-import type { Feature, Permission, Rule } from "@cop/contracts";
+import type { ApprovalRequest, Feature, Permission, Rule } from "@cop/contracts";
 
 /** What this person may do here. It only decides what to show. The API checks every action itself. */
 export function readRules(rules: Rule[]) {
@@ -10,6 +10,9 @@ export function readRules(rules: Rule[]) {
   };
 }
 export type Access = ReturnType<typeof readRules>;
+
+/** Not my own request, and not one I decided already. */
+export const waitsForMe = (r: Pick<ApprovalRequest, "createdBy" | "decidedByMe">, me: string | undefined) => me !== undefined && r.createdBy !== me && !r.decidedByMe;
 
 export type TabName = "Home" | "Approvals" | "Money" | "Events" | "People";
 

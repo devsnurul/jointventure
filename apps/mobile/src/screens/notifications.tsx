@@ -1,5 +1,5 @@
 import { BadgeCheck, Banknote, Bell, CircleCheckBig, HandCoins, Megaphone, ShieldAlert } from "../ui/icons";
-import { doneSchema, myChannelsSchema, NOTIFICATION_KINDS, notificationListSchema, notificationPreferencesSchema, phoneInputSchema, type NotificationKind } from "@cop/contracts";
+import { doneSchema, myChannelsSchema, NOTIFICATION_KINDS, notificationPreferencesSchema, phoneInputSchema, type NotificationKind } from "@cop/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Switch, View } from "react-native";
@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { ORIGIN } from "../env";
 import { placeOf } from "../lib/access";
 import { hereDay, hereTime } from "../lib/dates";
+import { appNotificationsSchema } from "../lib/newer";
 import { useOrganizations } from "../lib/organization";
 import { useApiQuery, useChange } from "../lib/session";
 import { useGo } from "../navigation";
@@ -15,13 +16,13 @@ import { NOTIFICATION_NAMES } from "../ui/records";
 import { useTheme } from "../ui/theme";
 import { useToast } from "../ui/toast";
 
-type Notices = z.infer<typeof notificationListSchema>;
+type Notices = z.infer<typeof appNotificationsSchema>;
 type Notice = { id: string; at: string; read: boolean; item?: Notices["items"][number]; account?: Notices["account"][number] };
 const ICONS = { approval_needed: CircleCheckBig, request_decided: BadgeCheck, capital_call: HandCoins, money: Banknote, announcement: Megaphone };
 
 export function Notifications() {
   const go = useGo();
-  const list = useApiQuery("/notifications", notificationListSchema);
+  const list = useApiQuery("/notifications", appNotificationsSchema);
   const change = useChange();
   const read = useAction(() => change("POST", "/notifications/read", doneSchema));
   return (
@@ -55,7 +56,7 @@ function NoticeRow({ notice: { at, read, item, account } }: { notice: Notice }) 
     // The tabs of another organization can differ, so they start again. The tab opens when that one has it.
     if (other) go.reset({ index: 0, routes: [{ name: "Main", params: { screen: place.tab } }] });
     else if (place.eventId) go.navigate("Event", { id: place.eventId });
-    else go.navigate("Main", { screen: place.tab });
+    else go.navigate("Main", { screen: place.tab }, { pop: true });
   };
   // Some notices about the account have a line that is only a link to this site, such as to stop a 2FA reset.
   const lines = (account?.body ?? "").split("\n").filter(Boolean);

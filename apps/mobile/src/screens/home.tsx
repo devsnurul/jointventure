@@ -1,18 +1,22 @@
 import { Bell, ChevronsUpDown, CircleCheckBig } from "../ui/icons";
-import { announcementListSchema, approvalListSchema, clubEventSchema, clubSummarySchema, dueSchema, fundSchema, notificationListSchema } from "@cop/contracts";
+import { announcementListSchema, approvalListSchema, clubEventSchema, clubSummarySchema, dueSchema, fundSchema } from "@cop/contracts";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
+import { waitsForMe } from "../lib/access";
 import { formatDay, formatMoment, todayIn } from "../lib/dates";
 import { openCommitments } from "../lib/holdings";
 import { add, taka } from "../lib/money";
 import { useOrgAll, useOrganization, useOrganizations, useOrgQuery } from "../lib/organization";
+import { appNotificationsSchema, isNewer, publishedAppSchema } from "../lib/newer";
 import { useApiQuery, useMe } from "../lib/session";
+import { APP_VERSION, ORIGIN } from "../env";
 import { useGo } from "../navigation";
 import { StageLight } from "../ui/brand";
 import { Owned, OpenCommitments, useCommitments, useMyShareholders, useStatement } from "../ui/holdings";
-import { Card, IconButton, Initial, List, Loaded, Loading, Screen, Section, TextButton, Txt } from "../ui/kit";
+import { Card, IconButton, Initial, List, Loaded, Screen, Section, TextButton, Txt, WebRow } from "../ui/kit";
 import { BigAmount } from "../ui/money";
 import { ApprovalRow, EventRow } from "../ui/records";
 import { useTheme } from "../ui/theme";
@@ -22,12 +26,23 @@ export function Home() {
   const { parts } = useOrganization();
   return (
     <Screen top={<Stage />}>
+      <NewVersion />
       <Waiting />
       {parts.commitments && <ToPay />}
       {parts.events && <NextEvents />}
       <Announcements />
     </Screen>
   );
+}
+
+/** The app file comes from the website, so no store tells anyone about a newer one. Not being able to ask is no reason to bother them. */
+function NewVersion() {
+  const published = useQuery({
+    queryKey: ["published-app"], enabled: Platform.OS === "android", staleTime: 6 * 3_600_000, retry: false,
+    queryFn: async () => publishedAppSchema.parse(await (await fetch(`${ORIGIN}/mobile.json`, { credentials: "omit" })).json()),
+  }).data;
+  if (!published || !isNewer(published.version, APP_VERSION)) return null;
+  return <List><WebRow title={`Version ${published.version} is ready`} about="Download it and install it over this one." path="/install" /></List>;
 }
 
 /** Which organization this is, and the one amount that matters most to this person. */
@@ -49,7 +64,7 @@ export function TopBar() {
   const { colors } = useTheme();
   const go = useGo();
   const me = useMe().data;
-  const unread = useApiQuery("/notifications", notificationListSchema).data?.unread ?? 0;
+  const unread = useApiQuery("/notifications", appNotificationsSchema).data?.unread ?? 0;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${chosen?.name ?? "Organizations"}. Change organization`} onPress={() => go.navigate("Organizations")} style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 11, minHeight: 50, opacity: pressed ? 0.7 : 1 })}>
@@ -75,7 +90,7 @@ export function TopBar() {
 function Mine() {
   const { parts } = useOrganization();
   const holders = useMyShareholders();
-  if (parts.holdings && holders.isPending && !holders.error) return <Loading rows={1} />;
+  if (parts.holdings && holders.data === undefined) return <Loaded query={holders} rows={1}>{() => null}</Loaded>;
   if (holders.mine.length > 0) return <>{holders.mine.map((s) => <MyShare key={s.id} id={s.id} named={holders.mine.length > 1} />)}</>;
   if (parts.ownFees) return <MyFees />;
   if (parts.allFees) return <ClubMoney />;
@@ -134,9 +149,9 @@ function Waiting() {
   const list = useOrgQuery("/approvals?status=pending", approvalListSchema);
   const me = useMe().data?.id;
   const go = useGo();
-  // What I can decide comes first. My own requests wait for someone else.
-  const sorted = [...(list.data ?? [])].sort((a, b) => Number(a.createdBy === me) - Number(b.createdBy === me));
-  const forMe = sorted.filter((r) => r.createdBy !== me).length;
+  // What I can decide comes first. The others wait for someone else.
+  const sorted = [...(list.data ?? [])].sort((a, b) => Number(waitsForMe(b, me)) - Number(waitsForMe(a, me)));
+  const forMe = sorted.filter((r) => waitsForMe(r, me)).length;
   return (
     <Section title={forMe > 0 ? "Waits for you" : "Approvals"} action={sorted.length > 3 && <TextButton label={`See all ${sorted.length}`} about="approvals" onPress={() => go.navigate("Main", { screen: "Approvals" })} />}>
       <Loaded query={list} rows={2} empty={<Quiet done text="Nothing waits for a decision." />}>
@@ -153,8 +168,10 @@ const Quiet = ({ done, text }: { done?: boolean; text: string }) => {
 /** What I still have to pay in. */
 function ToPay() {
   const { mine } = useMyShareholders();
-  const all = useCommitments().data ?? [];
-  const open = mine.flatMap((s) => openCommitments(all, s.id));
+  const all = useCommitments();
+  // Silence here would read as "nothing to pay".
+  if (all.error && all.data === undefined) return <Section title="You still have to pay"><Loaded query={all}>{() => null}</Loaded></Section>;
+  const open = mine.flatMap((s) => openCommitments(all.data ?? [], s.id));
   if (open.length === 0) return null;
   return <Section title="You still have to pay"><OpenCommitments list={open} /></Section>;
 }

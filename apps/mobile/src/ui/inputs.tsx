@@ -91,7 +91,7 @@ export function DateField({ label, value, max, onChange }: { label: string; valu
                   {day && (
                     <Pressable
                       accessibilityRole="button" accessibilityLabel={formatWeekday(day)} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => pick(day)}
-                      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : pressed ? colors.accent : "transparent" })}
+                      style={({ pressed }) => ({ width: "100%", maxWidth: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : pressed ? colors.accent : "transparent" })}
                     >
                       <Txt weight={on ? 600 : 400} color={on ? "onPrimary" : "foreground"} maxFontSizeMultiplier={1.4} style={{ fontVariant: ["tabular-nums"], opacity: off ? 0.35 : 1 }}>{Number(day.slice(8))}</Txt>
                     </Pressable>

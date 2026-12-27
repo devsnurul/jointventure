@@ -2,7 +2,7 @@ import { formatTaka, PAYMENT_METHODS } from "@cop/contracts";
 
 export const taka = (poisha: string | bigint) => {
   const text = poisha.toString();
-  return text.startsWith("-") ? `-৳${formatTaka(text.slice(1))}` : `৳${formatTaka(text)}`;
+  return text.startsWith("-") ? `-Tk\u00a0${formatTaka(text.slice(1))}` : `Tk\u00a0${formatTaka(text)}`;
 };
 export const add = (amounts: string[]) => amounts.reduce((sum, a) => sum + BigInt(a), 0n);
 

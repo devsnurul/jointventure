@@ -2,6 +2,7 @@ import { commitmentSchema, formatUnits, shareholderSchema, shareholderStatementS
 import { View } from "react-native";
 import { z } from "zod";
 import { formatDay, todayIn } from "../lib/dates";
+import { groupWhole } from "../lib/intl";
 import { summarize } from "../lib/holdings";
 import { percent, taka } from "../lib/money";
 import { useOrganization, useOrgQuery } from "../lib/organization";
@@ -28,11 +29,16 @@ export function Owned({ statement: s, named }: { statement: ShareholderStatement
   return (
     <View style={{ gap: 18 }}>
       <BigAmount label={named ? `You own, as ${s.legalName}` : "You own"} amount={value}>
-        <Txt size="sm" color="stageMuted">{gain < 0n ? `${taka(-gain)} less than the capital put in.` : withdrawable > 0n ? `Withdrawing everything now would pay ${taka(withdrawable)}.` : "What your units in funds are worth now."}</Txt>
+        <Txt size="sm" color="stageMuted">{gain < 0n ? `${taka(-gain)} less than the capital put in.` : withdrawable > 0n ? `Withdrawing everything now would pay ${taka(withdrawable)}.` : "What your units in funds are worth now."}{s.shares.length > 0 && " Your shares in the organization are not part of this amount."}</Txt>
       </BigAmount>
       <Split parts={[{ label: gain < 0n ? "What is left of the capital" : "Capital in the funds", amount: gain < 0n ? value : capital, tone: "solid" }, { label: "Gain, some of it only on paper", amount: gain, tone: "paper" }]} />
     </View>
   );
+}
+
+/** Shares in the organization itself. They have no price, so only the count and the part are known. */
+export function HeldShares({ statement: s }: { statement: ShareholderStatement }) {
+  return <List>{s.shares.map((h) => <Row key={h.className} title={h.className} about={`${percent(h.shares, h.total)} of this class`} right={<Money>{groupWhole(BigInt(h.shares))}</Money>} />)}</List>;
 }
 
 /** The other numbers of the statement. */

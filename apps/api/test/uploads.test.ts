@@ -58,7 +58,7 @@ describe("money files", () => {
         { ...owed, id: "late", outstanding: "50000", dueDate: "2026-05-01" }, { ...owed, id: "early", outstanding: "30000", dueDate: "2026-01-01" }, { ...owed, id: "gone", outstanding: "90000", dueDate: "2025-01-01", cancelled: true },
       ]).rows.map((r) => r.value?.commitmentId ?? r.error);
     expect(read("Rahim,,300,2026-12-01,Cash,R-1\nRahim,main fund,500,2026-12-01,Cash,R-2\nRahim,,1,2026-12-01,Cash,R-3\nRina,,7,2026-12-01,Cash,R-4")).toEqual(["early", "late", null, null]);
-    expect(read("Rahim,,600,2026-12-01,Cash,R-1")[0]).toContain("still owes ৳300.00");
+    expect(read("Rahim,,600,2026-12-01,Cash,R-1")[0]).toContain("still owes Tk 300.00");
     expect(read("Karim,,600,2026-12-01,Cash,R-1")[0]).toContain("Two people");
     expect(read("Nobody,,600,2026-12-01,Cash,R-1")[0]).toContain("Nobody active");
     expect(read("Rina,,600,2026-12-01,Cash,R-1", [{ id: "f1", name: "A" }, { id: "f2", name: "B" }])[0]).toContain("Use one of these: A, B");
@@ -126,7 +126,7 @@ describe("entry files", () => {
   });
   const good = "1,2026-12-01,Rent,,5100,100,\n";
   it.each([
-    [`${good}1,,,,1010,,99`, 2, "Debits are ৳100.00 and credits are ৳99.00"], [good, 2, "An entry needs"], [`${good},,,,1010,,100`, 3, "Entry"], [`${good}1,2026-12-02,,,1010,,100`, 3, "Date: Entry 1"],
+    [`${good}1,,,,1010,,99`, 2, "Debits are Tk 100.00 and credits are Tk 99.00"], [good, 2, "An entry needs"], [`${good},,,,1010,,100`, 3, "Entry"], [`${good}1,2026-12-02,,,1010,,100`, 3, "Date: Entry 1"],
     [`${good}1,,,,4200,,100`, 3, "Account: 4200"], [`${good}1,,,,9999,,100`, 3, "Account: Nothing"], [`${good}1,,,,1010,100,100`, 3, "Each line"], [`${good}1,,,,1010,,`, 3, "Each line"], [`${good}1,,,,1010,,-100`, 3, "Credit"],
     [`${good}1,,,Other,1010,,100`, 2, "Fund: Use"], ["1,01/12/2026,Rent,,5100,100,\n1,,,,1010,,100", 2, "Date: Write"], [`${good}1,,,,1010,,100\n2,2026-12-01,RENT,,5100,100,\n2,,,,1010,,100`, 4, "The entry on line 2"],
   ])("refuses %j", (lines, line, start) => {

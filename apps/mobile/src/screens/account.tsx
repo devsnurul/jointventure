@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { APP_VERSION } from "../env";
+import { APP_VERSION, SOURCE_URL } from "../env";
 import { useMe, useSession } from "../lib/session";
 import { useGo } from "../navigation";
 import { Badge, Button, Card, Choices, Initial, List, Loaded, Row, Screen, Section, Sheet, Txt, WebRow } from "../ui/kit";
@@ -28,7 +28,10 @@ export function Account() {
       </Section>
       <Section title="About">
         <List>
-          <WebRow title="Help and support" path="/support" />
+          <WebRow title="Help" about="How the app works, and common questions" path="/install#questions" />
+          <WebRow title="Report a problem" about="Public, on GitHub. Leave out names and amounts." path={`${SOURCE_URL}/issues`} />
+          <WebRow title="Source code" about="Free software, AGPL-3.0" path={SOURCE_URL} />
+          <WebRow title="Licences of the parts we use" path="/app-licences.txt" />
           <Row title="Version" right={<Txt color="muted">{APP_VERSION}</Txt>} />
         </List>
       </Section>

@@ -68,7 +68,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-taka), var(--font-anek), "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  --font-sans: var(--font-anek), "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
   /* Anek is drawn a little smaller than most typefaces, so each step is a pixel larger than Tailwind's. */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
@@ -268,14 +268,4 @@
     animation: none !important;
     break-inside: avoid;
   }
-}
-
-/* Bangla letters have signs above and below them, so headings need more room between lines, and letters are never pulled together. Outside the layers, so it wins from the sizes on the elements. */
-:lang(bn) {
-  letter-spacing: 0;
-}
-h1:lang(bn),
-h2:lang(bn),
-h3:lang(bn) {
-  line-height: 1.35;
 }

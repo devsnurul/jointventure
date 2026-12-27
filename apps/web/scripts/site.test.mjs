@@ -42,9 +42,10 @@ test("the Android app is the only file read from the download storage", async ()
   const apk = await ask("joint-venture.apk");
   assert.deepEqual([apk.headers.get("content-type"), apk.headers.get("content-length"), await apk.text()], ["application/vnd.android.package-archive", "3", "apk"]);
   assert.equal(await (await ask("joint-venture.apk", "HEAD")).text(), "");
-  for (const [path, method] of [["other.apk"], ["joint-venture.apk", "POST"]]) assert.equal(await (await ask(path, method)).text(), "page");
+  assert.equal((await ask("joint-venture-1.0.1.apk")).headers.get("content-disposition"), 'attachment; filename="joint-venture-1.0.1.apk"');
+  for (const [path, method] of [["other.apk"], ["joint-venture-1.apk"], ["x/joint-venture.apk"], ["joint-venture.apk", "POST"]]) assert.equal(await (await ask(path, method)).text(), "page");
   assert.equal(await (await ask("joint-venture.apk", "GET", { ASSETS })).text(), "page");
-  assert.deepEqual(asked, ["joint-venture.apk", "joint-venture.apk"]);
+  assert.deepEqual(asked, ["joint-venture.apk", "joint-venture.apk", "joint-venture-1.0.1.apk"]);
 });
 
 test("a time typed in the organization's timezone is sent as UTC, also when the clocks change", () => {

@@ -26,7 +26,7 @@ export default function InvestmentClubs() {
           <CardContent className="grid items-center gap-8 md:grid-cols-2">
             {FEATURE_ART[1]}
             <div className="space-y-5">
-              <Facts items={[["A unit at the start", "৳100"], ["A unit today", "৳120"], ["Karim pays in", "৳60,000"], ["Karim gets", "500 units"]]} />
+              <Facts items={[["A unit at the start", "Tk 100"], ["A unit today", "Tk 120"], ["Karim pays in", "Tk 60,000"], ["Karim gets", "500 units"]]} />
               <p className="text-muted-foreground text-sm">Example data. Karim buys at the height the fund has now, so nobody&apos;s earlier gain moves to him.</p>
             </div>
           </CardContent>
@@ -36,23 +36,23 @@ export default function InvestmentClubs() {
       <Section id="problem" title="Where a shared spreadsheet goes wrong" intro="The sums are easy in the first month. Then real life happens.">
         <Points items={[
           ["Someone joins after the fund has grown", "If the sheet counts only the taka paid in, the new person takes a piece of a gain that the others made."],
-          ["A promise is written down as money", "Someone agreed to ৳50,000 and paid ৳20,000. Six months later nobody remembers which number is in the total."],
+          ["A promise is written down as money", "Someone agreed to Tk 50,000 and paid Tk 20,000. Six months later nobody remembers which number is in the total."],
           ["A paper gain is shared as profit", "The land is worth more, but nobody has sold it. Pay that out as profit and the cash is gone."],
         ]} />
       </Section>
 
-      <Section id="example" title="Karim joins late. What is his part?" intro="Your group put in ৳1,00,000 and holds 1,000 units, bought at ৳100 each. The fund is now worth ৳1,20,000. Karim brings ৳60,000.">
+      <Section id="example" title="Karim joins late. What is his part?" intro="Your group put in Tk 1,00,000 and holds 1,000 units, bought at Tk 100 each. The fund is now worth Tk 1,20,000. Karim brings Tk 60,000.">
         <Card>
           <CardHeader>
             <CardTitle><h3>Two ways to count, two very different answers</h3></CardTitle>
-            <CardDescription>Example data. After Karim pays, the fund is worth ৳1,80,000.</CardDescription>
+            <CardDescription>Example data. After Karim pays, the fund is worth Tk 1,80,000.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Table
               head={["How you count", "Karim's part", "Worth on the day he joins"]}
-              rows={[["By units, at today's value", "500 of 1,500 units, 33.33%", "৳60,000"], ["By taka paid in", "60,000 of 1,60,000, 37.5%", "৳67,500"]]}
+              rows={[["By units, at today's value", "500 of 1,500 units, 33.33%", "Tk 60,000"], ["By taka paid in", "60,000 of 1,60,000, 37.5%", "Tk 67,500"]]}
             />
-            <p className="max-w-prose leading-relaxed">With the second way, <strong>৳7,500 that the others earned moves to Karim on his first day</strong>. Joint Venture counts the first way. If Karim pays only ৳24,000 now, he gets 200 units, and ৳36,000 shows as still to pay.</p>
+            <p className="max-w-prose leading-relaxed">With the second way, <strong>Tk 7,500 that the others earned moves to Karim on his first day</strong>. Joint Venture counts the first way. If Karim pays only Tk 24,000 now, he gets 200 units, and Tk 36,000 shows as still to pay.</p>
           </CardContent>
         </Card>
       </Section>

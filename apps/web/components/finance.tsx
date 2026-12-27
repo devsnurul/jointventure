@@ -13,7 +13,7 @@ import { callApi } from "@/lib/api";
 export { Facts, Table } from "@/components/ui/data";
 
 export const BOX = "bg-card h-9 rounded-md border px-2.5 aria-invalid:border-destructive";
-export const taka = (poisha: string) => (poisha.startsWith("-") ? `-৳${formatTaka(poisha.slice(1))}` : `৳${formatTaka(poisha)}`);
+export const taka = (poisha: string) => (poisha.startsWith("-") ? `-Tk\u00a0${formatTaka(poisha.slice(1))}` : `Tk\u00a0${formatTaka(poisha)}`);
 export const takaText = z.string().refine((text) => parseTaka(text) !== null, "Enter an amount, such as 5000 or 1,250.50.");
 export const toPoisha = (text: string) => parseTaka(text) ?? text;
 export const unitsText = z.string().refine((text) => parseUnits(text) !== null, "Enter a number of units, such as 10 or 12.5.");

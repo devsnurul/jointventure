@@ -24,8 +24,6 @@ export function addPolicy(html) {
 
 /** Pages without anything that needs React. Their links are normal links, and <details> and the theme button work without it. */
 const PLAIN = ["index.html", "404.html", "_not-found.html", "offline.html", "install.html", ...GUIDES.map((g) => `${g.path.slice(1)}.html`)];
-/** One layout serves every page and says English, so a page under /bn gets its language here. */
-export const withLanguage = (html, name) => (name.startsWith("bn/") ? html.replace('<html lang="en"', '<html lang="bn"') : html);
 /** Leaves only the two short scripts of app/layout.tsx and the data for search engines. */
 export const withoutNext = (html) => {
   const page = html.replace(/<link rel="preload" as="script"[^>]*>/g, "");
@@ -45,7 +43,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const files = built.filter((name) => name.endsWith(".html"));
   for (const file of files) {
     const name = file.replaceAll("\\", "/");
-    const html = withLanguage(readFileSync(join("out", name), "utf8"), name);
+    const html = readFileSync(join("out", name), "utf8");
     writeFileSync(join("out", name), addPolicy(PLAIN.includes(name) ? withoutNext(html) : html));
   }
   console.log(`Added the policy to ${files.length} pages`);
