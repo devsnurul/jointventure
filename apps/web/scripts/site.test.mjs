@@ -28,6 +28,16 @@ test("the API gets its own addresses and the ones AI apps look for, unchanged", 
   for (const path of ["/connect?a=1", "/.well-known/security.txt", "/apis"]) assert.equal(await ask(path), `files https://a.example${path}`);
 });
 
+test("the API and the app are never served unencrypted, except on this computer", async () => {
+  const to = (name) => ({ fetch: () => Promise.resolve(new Response(name)) });
+  const ask = (url, method = "GET") => worker.fetch(new Request(url, { method }), { API: to("api"), ASSETS: to("files") });
+  for (const [path, method] of [["/api/v1/users/me?a=1", "POST"], ["/download/joint-venture.apk"], ["/organizations/0a1b"]]) {
+    const reply = await ask(`http://a.example${path}`, method);
+    assert.deepEqual([reply.status, reply.headers.get("location")], [308, `https://a.example${path}`]);
+  }
+  for (const host of ["http://localhost:8788", "http://127.0.0.1:8788", "https://a.example"]) assert.equal(await (await ask(`${host}/api/v1/health`)).text(), "api");
+});
+
 test("a missing file is the page for that, without the headers of the address that was asked for", async () => {
   const ASSETS = { fetch: ({ url }) => Promise.resolve(new URL(url).pathname === "/404" ? new Response("not found page", { headers: { "Cache-Control": "max-age=0" } }) : new Response(null, { status: 404, headers: { "Cache-Control": "immutable" } })) };
   const reply = await worker.fetch(new Request("https://a.example/_next/static/chunks/gone.js"), { ASSETS });

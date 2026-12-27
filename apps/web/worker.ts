@@ -8,6 +8,11 @@ const APK = /^\/download\/(joint-venture(?:-\d+\.\d+\.\d+)?\.apk)$/;
 const worker = {
   async fetch(request: Request, env: { API: Fetcher; ASSETS: Fetcher; DOWNLOADS?: Files }): Promise<Response> {
     const url = new URL(request.url);
+    // Sessions and the app must never travel unencrypted. 308 keeps the method. Pages served without this Worker use lib/to-https.ts.
+    if (url.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) {
+      url.protocol = "https:";
+      return new Response(null, { status: 308, headers: { Location: url.href } });
+    }
     // The API shares this hostname, so session cookies are first-party and no CORS is needed. AI apps look for the second kind at the root of the site.
     if (/^\/(api\/|\.well-known\/oauth-)/.test(url.pathname)) return env.API.fetch(request);
     // Too large for the site's own files. Only the app's own names are ever read from the storage.
