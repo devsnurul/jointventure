@@ -195,7 +195,6 @@ Importing opening balances came with v1.5.0.
 
 ### Next, being found and being watched
 
-- [x] Bangla pages for savings groups and profit sharing, linked with the English ones
 - [x] Visits, their sources and sign-up page views on the platform page, without cookies or an outside service
 - [x] A free check of the live site twice an hour
 - [x] A privacy page that is ready, and hidden until the owner fills in who runs the site

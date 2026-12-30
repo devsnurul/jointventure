@@ -17,10 +17,10 @@ describe("visits", () => {
   });
 
   it("adds up visits by day, page and source, without anything about the person", async () => {
-    for (const from of ["www.google.com", "google.com.bd", "secret.example"]) expect((await visit("/bn/somiti-hisab", from)).status).toBe(200);
+    for (const from of ["www.google.com", "google.com.bd", "secret.example"]) expect((await visit("/somiti-hisab", from)).status).toBe(200);
     const day = new Date().toISOString().slice(0, 10);
     expect(await all("SELECT * FROM visits ORDER BY source")).toEqual([
-      { day, page: "/bn/somiti-hisab", source: "google", count: 2 }, { day, page: "/bn/somiti-hisab", source: "other", count: 1 },
+      { day, page: "/somiti-hisab", source: "google", count: 2 }, { day, page: "/somiti-hisab", source: "other", count: 1 },
     ]);
   });
 

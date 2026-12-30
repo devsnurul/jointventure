@@ -21,12 +21,12 @@ Evidence "AC" means Google autocomplete offered the phrase itself or a very clos
 
 | Keyword | Language | Intent | Evidence | Competition seen | Page | Priority |
 |---|---|---|---|---|---|---|
-| সমিতির হিসাব রাখার সফটওয়্যার, সমিতির হিসাব সফটওয়্যার ফ্রি | Bangla | Find a tool | AC | Low | /bn/somiti-hisab | 1 |
-| সমিতির হিসাব রাখার অ্যাপ | Bangla | Find a tool | AC | Low | /bn/somiti-hisab, /install | 1 |
-| সমিতির হিসাব রাখার নিয়ম, সমিতির হিসাব খাতা, এক্সেলে | Bangla | Learn | AC | Low | /bn/somiti-hisab | 1 |
+| সমিতির হিসাব রাখার সফটওয়্যার, সমিতির হিসাব সফটওয়্যার ফ্রি | Bangla | Find a tool | AC | Low | /somiti-hisab | 1 |
+| সমিতির হিসাব রাখার অ্যাপ | Bangla | Find a tool | AC | Low | /somiti-hisab, /install | 1 |
+| সমিতির হিসাব রাখার নিয়ম, সমিতির হিসাব খাতা, এক্সেলে | Bangla | Learn | AC | Low | /somiti-hisab | 1 |
 | somiti hisab app, excel somiti hisab, somiti management software | Banglish | Find a tool | AC | Low to medium. General hisab apps, [microfinance systems](https://microfinplus.com) | /somiti-hisab | 1 |
-| শেয়ারে ব্যবসা করার নিয়ম, যৌথ ব্যবসার নিয়ম | Bangla | Learn | AC | Low, but most want an agreement form | /bn/profit-sharing | 1 |
-| লাভ লোকসান বন্টন হিসাব ছক | Bangla | Learn, often schoolwork | AC | Low to medium | /bn/profit-sharing | 2 |
+| শেয়ারে ব্যবসা করার নিয়ম, যৌথ ব্যবসার নিয়ম | Bangla | Learn | AC | Low, but most want an agreement form | /profit-sharing | 1 |
+| লাভ লোকসান বন্টন হিসাব ছক | Bangla | Learn, often schoolwork | AC | Low to medium | /profit-sharing | 2 |
 | how to split profit with business partner | English | Learn | AC | High worldwide | /profit-sharing | 2 |
 | how to calculate profit share in partnership (formula) | English | Learn | AC | High worldwide | /profit-sharing | 2 |
 | how to separate profit from capital | English | Learn | AC | Not checked | /profit-sharing#capital | 2 |
@@ -38,7 +38,7 @@ Evidence "AC" means Google autocomplete offered the phrase itself or a very clos
 | club accounting software free, club treasurer software free | English | Find a tool | AC | Medium. Many are [spreadsheet templates](https://wildapricot.com/blog/club-dues-tracker) | /club-accounts | 2 |
 | membership fee tracker, membership dues tracker | English | Find a tool or template | AC | Medium | /club-accounts | 2 |
 | association management software free | English | Compare tools | AC | High | /club-accounts | 3 |
-| মাসিক চাঁদা আদায়ের খাতা, রশিদ | Bangla | Get a form to print | AC | Not checked | /bn/somiti-hisab mentions it. We don't print receipts. | 3 |
+| মাসিক চাঁদা আদায়ের খাতা, রশিদ | Bangla | Get a form to print | AC | Not checked | /somiti-hisab mentions it. We don't print receipts. | 3 |
 
 ## Left out on purpose
 
@@ -51,6 +51,6 @@ Evidence "AC" means Google autocomplete offered the phrase itself or a very clos
 
 - Google no longer shows FAQ results ([since May 2026](https://searchengineland.com/google-to-no-longer-support-faq-rich-results-476957)) or how-to results ([since 2023](https://developers.google.com/search/blog/2023/08/howto-faq-changes)). The pages still carry that data because it is cheap and matches the text. Don't expect larger search results from it.
 - There is no star rating in the data. We have no reviews, so adding one would be false.
-- Pages in two languages point to each other only when they are true translations.
+- The site is in English only. The Bangla phrases above are research, not pages.
 - No `llms.txt`: nothing found shows that it brings visitors. The pages are plain HTML, which every crawler can read.
 - Add a page only when Search Console shows a question that no page answers.

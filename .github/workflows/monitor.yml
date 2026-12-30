@@ -22,7 +22,7 @@ jobs:
     steps:
       - name: The public pages open and search engines may list them
         run: |
-          for path in / /install /somiti-hisab /bn/somiti-hisab /register /sitemap.xml; do
+          for path in / /install /somiti-hisab /register /sitemap.xml; do
             page=$(curl --fail --silent --show-error --location --max-time 20 --retry 3 --retry-delay 10 --retry-all-errors "$SITE$path") || { echo "::error::$path does not open"; exit 1; }
             ! grep -q 'name="robots" content="noindex' <<< "$page" || { echo "::error::$path is hidden from search engines"; exit 1; }
           done

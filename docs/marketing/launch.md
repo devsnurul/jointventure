@@ -31,7 +31,7 @@ Always add when someone asks about real money: *"It is a trial version. An indep
 >
 > এখন আর্লি অ্যাক্সেস চলছে, অ্যাপের ভাষা ইংরেজি। নমুনা অঙ্ক দিয়ে চালিয়ে দেখে ভুল ধরিয়ে দেবেন, এমন কয়েকটি গ্রুপ খুঁজছি। আগ্রহী হলে: [CONTACT]
 >
-> https://jointventure.space/bn/somiti-hisab?utm_source=facebook
+> https://jointventure.space/somiti-hisab?utm_source=facebook
 
 **A question that starts a discussion**
 
@@ -43,7 +43,7 @@ Always add when someone asks about real money: *"It is a trial version. An indep
 >
 > কমেন্টে উত্তর দিন। ব্যাখ্যা প্রথম কমেন্টে।
 
-First comment: *৩৩.৩৩%. ৩৭.৫% ধরলে আগের সদস্যদের ৳৭,৫০০ লাভ প্রথম দিনেই করিমের কাছে চলে যায়। পুরো নিয়ম: https://jointventure.space/bn/profit-sharing?utm_source=facebook*
+First comment: *৩৩.৩৩%. ৩৭.৫% ধরলে আগের সদস্যদের ৳৭,৫০০ লাভ প্রথম দিনেই করিমের কাছে চলে যায়। পুরো নিয়ম: https://jointventure.space/profit-sharing?utm_source=facebook*
 
 ## Facebook, English
 
@@ -140,7 +140,7 @@ Groups that come back matter more than likes.
 
 ## Where people come from
 
-The platform page shows visits, their sources and how often the sign-up page was opened. Keep the `?utm_source=` part of the links above, or visits from apps count as "not known". Use one of these names: `facebook`, `whatsapp`, `linkedin`, `youtube`, `instagram`, `x`, `reddit`. In the YouTube description, write `https://jointventure.space/bn/somiti-hisab?utm_source=youtube`.
+The platform page shows visits, their sources and how often the sign-up page was opened. Keep the `?utm_source=` part of the links above, or visits from apps count as "not known". Use one of these names: `facebook`, `whatsapp`, `linkedin`, `youtube`, `instagram`, `x`, `reddit`. In the YouTube description, write `https://jointventure.space/somiti-hisab?utm_source=youtube`.
 
 ## Paid ads
 
@@ -156,7 +156,7 @@ It is public and people from Hacker News will land there. On the repository page
 2. Add a property, choose **Domain**, and enter `jointventure.space`.
 3. Google shows a TXT record. In Cloudflare open the domain, then DNS, then Add record. Choose TXT, name `@`, paste the text and save. Press Verify in Search Console. It can take a while.
 4. Under Sitemaps, submit `https://jointventure.space/sitemap.xml`.
-5. With URL inspection, ask for indexing of these, in this order: `/`, `/bn/somiti-hisab`, `/somiti-hisab`, `/bn/profit-sharing`, `/profit-sharing`, `/investment-club-software`, `/club-accounts`, `/sports-club-management`, `/install`.
+5. With URL inspection, ask for indexing of these, in this order: `/`, `/somiti-hisab`, `/profit-sharing`, `/investment-club-software`, `/club-accounts`, `/sports-club-management`, `/install`.
 6. After two to four weeks open Performance. Filter by country Bangladesh. Look for phrases with many impressions and few clicks: that page needs a clearer title.
 7. In Bing Webmaster Tools you can import the site from Search Console.
 
