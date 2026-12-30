@@ -163,6 +163,7 @@ See [ADR-0012](ADR/0012-clubs-on-the-same-platform.md). Migration `0015_clubs.sq
 | `announcements` (org) | title, body, created_by |
 | `platform_announcements` | org_id (null for everyone), title, body, starts_at, ends_at, created_by |
 | `integrity_checks` | result of each daily check. Deleted after 90 days. |
+| `visits` | how often each public page was opened, per UTC day and kind of source. Totals only, nothing about a person. Each total stops at 5,000 a day. |
 | `audit_events`* | org_id (nullable), actor_type, actor_id, action, resource_type, resource_id, result, request_id, ip, metadata_json |
 | `outbox` | topic, payload_json, status, attempts, available_at |
 | `idempotency_keys` | actor_id, org_id, key, request_hash, response_json, expires_at; unique (actor_id, key) |

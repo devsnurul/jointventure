@@ -27,6 +27,8 @@ export const healthResponseSchema = z.object({
   data: z.object({
     status: checkSchema,
     checks: z.object({ database: checkSchema, storage: checkSchema }),
+    /** Whether last night's check of the books ran and found nothing. It does not change `status`, because the site itself still works. */
+    dailyCheck: checkSchema,
   }),
   meta: metaSchema,
 });
@@ -40,3 +42,4 @@ export * from "./uploads";
 export * from "./platform";
 export * from "./api-access";
 export * from "./messages";
+export * from "./visits";

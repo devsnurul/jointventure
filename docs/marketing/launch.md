@@ -31,7 +31,7 @@ Always add when someone asks about real money: *"It is a trial version. An indep
 >
 > এখন আর্লি অ্যাক্সেস চলছে, অ্যাপের ভাষা ইংরেজি। নমুনা অঙ্ক দিয়ে চালিয়ে দেখে ভুল ধরিয়ে দেবেন, এমন কয়েকটি গ্রুপ খুঁজছি। আগ্রহী হলে: [CONTACT]
 >
-> https://jointventure.space/bn/somiti-hisab
+> https://jointventure.space/bn/somiti-hisab?utm_source=facebook
 
 **A question that starts a discussion**
 
@@ -43,7 +43,7 @@ Always add when someone asks about real money: *"It is a trial version. An indep
 >
 > কমেন্টে উত্তর দিন। ব্যাখ্যা প্রথম কমেন্টে।
 
-First comment: *৩৩.৩৩%. ৩৭.৫% ধরলে আগের সদস্যদের ৳৭,৫০০ লাভ প্রথম দিনেই করিমের কাছে চলে যায়। পুরো নিয়ম: https://jointventure.space/bn/profit-sharing*
+First comment: *৩৩.৩৩%. ৩৭.৫% ধরলে আগের সদস্যদের ৳৭,৫০০ লাভ প্রথম দিনেই করিমের কাছে চলে যায়। পুরো নিয়ম: https://jointventure.space/bn/profit-sharing?utm_source=facebook*
 
 ## Facebook, English
 
@@ -57,7 +57,7 @@ First comment: *৩৩.৩৩%. ৩৭.৫% ধরলে আগের সদস�
 >
 > It's in early access and I'm looking for a few groups to try it with sample figures. Want in? [CONTACT]
 >
-> https://jointventure.space
+> https://jointventure.space/?utm_source=facebook
 
 ## LinkedIn
 
@@ -73,18 +73,18 @@ First comment: *৩৩.৩৩%. ৩৭.৫% ধরলে আগের সদস�
 >
 > It is a trial version. The security test and the accountant's review are still ahead, so it is not for real money yet. If you are an accountant, an auditor or a security tester in Bangladesh, I would value your criticism.
 >
-> The sums, step by step: https://jointventure.space/profit-sharing
+> The sums, step by step: https://jointventure.space/profit-sharing?utm_source=linkedin
 > The code: https://github.com/devsnurul/jointventure
 
 ## WhatsApp
 
 **To a friend who runs a group**
 
-> ভাই, আমাদের মতো গ্রুপের হিসাব রাখার জন্য একটা ফ্রি জিনিস বানিয়েছি। কে টাকা দিয়েছে আর কার বাকি, সবাই দেখতে পারে। নমুনা অঙ্ক দিয়ে ১০ মিনিট চালিয়ে বলবেন কোথায় আটকালেন? https://jointventure.space
+> ভাই, আমাদের মতো গ্রুপের হিসাব রাখার জন্য একটা ফ্রি জিনিস বানিয়েছি। কে টাকা দিয়েছে আর কার বাকি, সবাই দেখতে পারে। নমুনা অঙ্ক দিয়ে ১০ মিনিট চালিয়ে বলবেন কোথায় আটকালেন? https://jointventure.space/?utm_source=whatsapp
 
 **To a club or alumni group.** Ask the admin first.
 
-> For our next committee: a free way to keep members, fees and spending in one record, so nothing gets lost at handover. It's in early access. Have a look and tell me what's missing: https://jointventure.space/club-accounts
+> For our next committee: a free way to keep members, fees and spending in one record, so nothing gets lost at handover. It's in early access. Have a look and tell me what's missing: https://jointventure.space/club-accounts?utm_source=whatsapp
 
 ## YouTube Short, about 40 seconds
 
@@ -137,6 +137,18 @@ Days 1 to 14 work with invited people. Move days 15 to 30 back if sign-in is not
 | 30 | Count: groups that came back in week two, questions asked, pages found by Google. Decide what comes next. |
 
 Groups that come back matter more than likes.
+
+## Where people come from
+
+The platform page shows visits, their sources and how often the sign-up page was opened. Keep the `?utm_source=` part of the links above, or visits from apps count as "not known". Use one of these names: `facebook`, `whatsapp`, `linkedin`, `youtube`, `instagram`, `x`, `reddit`. In the YouTube description, write `https://jointventure.space/bn/somiti-hisab?utm_source=youtube`.
+
+## Paid ads
+
+None. Nothing here costs money. Think about ads again only when sign-in is open to everyone and the platform page shows that people who open the sign-up page also create an organization. Until then an ad would pay for people who can't get in.
+
+## The GitHub page
+
+It is public and people from Hacker News will land there. On the repository page, next to About, press the gear. Website: `https://jointventure.space`. Description: `Free, open-source records for groups that pool money: members, fees, funds, profit sharing and double-entry books.` Topics: `accounting`, `double-entry`, `investment-club`, `club-management`, `bangladesh`, `cloudflare-workers`, `nextjs`.
 
 ## Google Search Console
 

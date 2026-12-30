@@ -9,6 +9,7 @@ import { formatDate, Loaded, Section } from "@/components/app-ui";
 import { Figures } from "@/components/figures";
 import { size, usePlatform } from "@/components/platform";
 import { Card } from "@/components/ui/card";
+import { Table } from "@/components/ui/data";
 import { DayChart } from "./day-chart";
 import { ServiceStatus } from "../service-status";
 
@@ -16,6 +17,11 @@ type Overview = z.infer<typeof platformOverviewSchema>;
 const LATE_MINUTES = 15;
 const count = new Intl.NumberFormat("en-IN");
 const waited = (minutes: number) => (minutes < 1 ? "less than a minute" : minutes === 1 ? "1 minute" : minutes < 60 ? `${minutes} minutes` : minutes < 120 ? "1 hour" : `${Math.floor(minutes / 60)} hours`);
+
+const SOURCES: Record<string, string> = {
+  direct: "Not known: typed, saved or from an app", ai: "AI assistants", google: "Google", bing: "Bing", search: "Other search engines", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", linkedin: "LinkedIn",
+  youtube: "YouTube", x: "X", reddit: "Reddit", github: "GitHub", producthunt: "Product Hunt", hackernews: "Hacker News", other: "Other sites",
+};
 
 export default function Page() {
   const overview = usePlatform("/overview", platformOverviewSchema, 60_000);
@@ -46,6 +52,15 @@ function Health({ overview: o }: { overview: Overview }) {
         <Section title="New users" about={`${count.format(sum(o.signUps))} in the last 30 days`}><DayChart name="New users" days={o.signUps} /></Section>
         <Section title="Active users" about="People each day, for the last 30 days"><DayChart name="Active users" days={o.activeUsers} /></Section>
       </div>
+      <Section title="Visits to the public pages" about={`${count.format(sum(o.visits))} in the last 30 days. The page to create an account was opened ${count.format(o.registerOpened)} times.`}>
+        <DayChart name="Visits" days={o.visits} />
+        {o.visitSources.length > 0 && (
+          <div className="grid gap-6 pt-6 md:grid-cols-2">
+            <Table head={["Came from", "Visits"]} rows={o.visitSources.map((s) => [SOURCES[s.name] ?? s.name, count.format(s.count)])} />
+            <Table head={["First page", "Visits"]} rows={o.visitPages.map((p) => [p.name, count.format(p.count)])} />
+          </div>
+        )}
+      </Section>
       <div className="grid gap-6 md:grid-cols-2">
         <Section title="Emails and notices" about="Messages that wait to be sent">
           <Figures

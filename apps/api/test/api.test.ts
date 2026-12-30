@@ -25,6 +25,22 @@ describe("health", () => {
   });
 });
 
+it("says when the daily check did not run or found something, while the site still works", async () => {
+  const daily = async () => {
+    const res = await get("/api/v1/health");
+    return [res.status, healthResponseSchema.parse(await res.json()).data.dailyCheck];
+  };
+  const found = (at: number, problems: string) => env.DB.prepare("INSERT INTO integrity_checks (checked_at, problems_json) VALUES (?, ?)").bind(at, problems).run();
+  await env.DB.prepare("DELETE FROM integrity_checks").run();
+  const now = Date.now();
+  await found(now - 27 * 60 * 60 * 1000, "[]");
+  expect(await daily()).toEqual([200, "failed"]);
+  await found(now - 1000, "[]");
+  expect(await daily()).toEqual([200, "ok"]);
+  await found(now, '[{"problem":"An entry does not balance","orgIds":["secret"]}]');
+  expect(await daily()).toEqual([200, "failed"]);
+});
+
 describe("requests", () => {
   it("keeps a valid request ID and replaces a bad one", async () => {
     const id = async (sent: string) => (await get("/api/v1/health", { headers: { "X-Request-Id": sent } })).headers.get("X-Request-Id");

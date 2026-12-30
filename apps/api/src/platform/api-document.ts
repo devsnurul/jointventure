@@ -18,7 +18,7 @@ const DESCRIPTION = `The API behind the Joint Venture website, for the mobile ap
 /** The operations that need nobody to be signed in. A test compares this with what the routes really do. */
 const PUBLIC = new Set([
   "GET /health", "GET /auth/providers", "POST /auth/register", "POST /auth/verify-email", "POST /auth/login", "POST /auth/password/forgot", "POST /auth/password/reset",
-  "POST /auth/google/start", "POST /auth/mfa/lost/stop", "POST /auth/email-change/confirm", "POST /auth/email-change/cancel", "POST /auth/mobile/token",
+  "POST /auth/google/start", "POST /auth/mfa/lost/stop", "POST /auth/email-change/confirm", "POST /auth/email-change/cancel", "POST /auth/mobile/token", "POST /visits",
 ]);
 
 const EXAMPLES: Record<string, object> = {
@@ -33,7 +33,7 @@ const EXAMPLES: Record<string, object> = {
 };
 
 const TAGS: [prefix: RegExp, tag: string][] = [
-  [/^\/health/, "Status"],
+  [/^\/(health|visits)/, "Status"],
   [/^\/auth\/(mobile|connect)/, "Mobile and AI sign-in"],
   [/^\/(auth|users)\//, "Account"],
   [/^\/platform\//, "Platform administration"],

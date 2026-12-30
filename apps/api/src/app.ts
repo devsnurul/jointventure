@@ -28,6 +28,7 @@ import { teams } from "./modules/teams/routes";
 import { notificationRoutes } from "./modules/notifications/routes";
 import { reporting } from "./modules/reporting/routes";
 import { ownership } from "./modules/ownership/routes";
+import { visits } from "./modules/visits/routes";
 import { describeApi } from "./platform/api-document";
 import { AppError, brokenRule, errorBody } from "./platform/errors";
 import { limitBody } from "./platform/limits";
@@ -112,6 +113,7 @@ export function createApp() {
   app.route("/api/v1", messages);
   app.route("/api/v1", platformAdministration);
   app.route("/api/v1", apiAccess);
+  app.route("/api/v1", visits);
   app.route("/api/v1", mcp((request, c) => app.fetch(request, c.env, c.executionCtx)));
   app.route("/", discovery);
   // Built once, because it takes far more work than any other answer.

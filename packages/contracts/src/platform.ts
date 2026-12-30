@@ -16,6 +16,7 @@ export const pageQuerySchema = z.object({
 });
 
 const series = z.array(z.object({ /** UTC, YYYY-MM-DD */ day: z.string(), count: z.number() }));
+const totals = z.array(z.object({ name: z.string(), count: z.number() }));
 export const platformOverviewSchema = z.object({
   organizations: z.number(), suspendedOrganizations: z.number(), users: z.number(), deactivatedUsers: z.number(),
   documents: z.number(), storageBytes: z.number(), databaseBytes: z.number(),
@@ -25,6 +26,10 @@ export const platformOverviewSchema = z.object({
   pendingRecoveries: z.number(),
   /** The last 30 days, oldest first. Active means they signed in or changed something that day. */
   signUps: series, activeUsers: series,
+  /** Visits to the public pages that started somewhere else. Totals only, nothing about a person. */
+  visits: series, visitSources: totals, visitPages: totals,
+  /** How often the page to create an account was opened in those 30 days, also from another page here. */
+  registerOpened: z.number(),
   integrity: z.object({ checkedAt: z.iso.datetime(), problems: z.array(z.object({ problem: z.string(), orgIds: z.array(z.string()) })) }).nullable(),
 });
 

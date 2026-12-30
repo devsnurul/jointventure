@@ -26,7 +26,7 @@ export async function overview(db: D1Database) {
   const now = Date.now();
   const days = Array.from({ length: 30 }, (_, i) => iso(now - (29 - i) * DAY).slice(0, 10));
   const since = Date.parse(days[0] ?? "");
-  const [counts, signUps, active, check] = await db.batch([
+  const [counts, signUps, active, check, visits, sources, pages, registers] = await db.batch([
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM organizations) AS organizations, (SELECT COUNT(*) FROM organizations WHERE status = 'suspended') AS suspendedOrganizations,
@@ -41,6 +41,10 @@ export async function overview(db: D1Database) {
     db.prepare("SELECT date(created_at / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY day").bind(since),
     db.prepare("SELECT date(created_at / 1000, 'unixepoch') AS day, COUNT(DISTINCT actor_id) AS n FROM audit_events WHERE created_at >= ? GROUP BY day").bind(since),
     db.prepare("SELECT checked_at, problems_json FROM integrity_checks ORDER BY checked_at DESC LIMIT 1"),
+    db.prepare("SELECT day, SUM(count) AS n FROM visits WHERE day >= ? AND source <> 'site' GROUP BY day").bind(days[0]),
+    db.prepare("SELECT source AS name, SUM(count) AS count FROM visits WHERE day >= ? AND source <> 'site' GROUP BY source ORDER BY count DESC, name").bind(days[0]),
+    db.prepare("SELECT page AS name, SUM(count) AS count FROM visits WHERE day >= ? AND source <> 'site' GROUP BY page ORDER BY count DESC, name").bind(days[0]),
+    db.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM visits WHERE day >= ? AND page = '/register'").bind(days[0]),
   ]);
   const row = counts?.results[0] as Counts | undefined;
   if (!row) throw new Error("No overview");
@@ -56,6 +60,10 @@ export async function overview(db: D1Database) {
     oldestMessageMinutes: oldest === null ? 0 : Math.floor((now - oldest) / 60_000),
     signUps: series(signUps),
     activeUsers: series(active),
+    visits: series(visits),
+    visitSources: sources?.results as { name: string; count: number }[],
+    visitPages: pages?.results as { name: string; count: number }[],
+    registerOpened: (registers?.results[0] as { n: number }).n,
     integrity: last ? { checkedAt: iso(last.checked_at), problems: JSON.parse(last.problems_json) as Problem[] } : null,
   };
 }

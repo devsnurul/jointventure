@@ -21,6 +21,7 @@ Each deployed environment has its own Workers, D1 database, R2 buckets, queues a
 | `.github/workflows/deploy.yml` | Merge to `main` | Checks, then deploys to **staging** |
 | `.github/workflows/deploy.yml` | "Run workflow" on `main` | Checks, then deploys to **production**. Refused unless the same commit already reached staging. |
 | `.github/workflows/mobile.yml` | A change in the phone app, or a tag `mobile-v*` | Builds the app and starts it on an emulator and a simulator. For a tag it publishes the unsigned files. The owner signs the `.apk` ([how](apps/mobile/README.md)) and puts it in the bucket `cop-downloads-production` under a name with its version. |
+| `.github/workflows/monitor.yml` | Twice an hour, or by hand | Opens the live site, asks the health check and the sign-in methods. GitHub emails the owner when a run fails. |
 | `.github/workflows/backup.yml` | Every night, or by hand | Copies the production database to a locked bucket |
 
 Each deployment records the database restore point, applies migrations, deploys the API, deploys the web app, then calls the health check. It stops at the first failure.
@@ -116,6 +117,8 @@ Generated Drizzle migrations do not include triggers. Triggers are written by ha
 | Restore test | Before launch, then every quarter |
 | Daily cleanup | Old sign-in attempts, expired sessions, notifications after 180 days |
 | Daily integrity check | Every entry balances, nobody holds fewer than zero units or shares, money owed to shareholders and money waiting for units agree with the ledger, no message is stuck. Problems are logged as `integrity.failed` and emailed to platform administrators. |
+| Uptime | `monitor.yml` looks from outside twice an hour, for free. It also fails when the daily integrity check did not run or found something. GitHub stops the schedule after 60 days without a commit. |
+| Visits | The platform page shows visits to the public pages for 30 days, where they came from, and how often the page to create an account was opened. No cookies, no outside service. Links in posts carry `?utm_source=`, because apps such as WhatsApp hide where a visit came from. |
 | Alerts | Set up in step 10: Worker errors and queue backlog |
 
 ### Restore
@@ -155,3 +158,13 @@ A first deployment for one organization should stay close to the $5 base. Email 
 - Production deploys use a CI token limited to the resources it needs.
 - Few people can access the Cloudflare account, and all use hardware-key 2FA. This access can bypass the ledger's triggers.
 - Secrets are set with `wrangler secret put` and never stored in the repository.
+
+## 7. Open sign-in to everyone
+
+Until this is done, only the test users in the Google console can sign in, 100 at most. Everything here is free.
+
+1. Read the policy in `apps/web/app/privacy/page.tsx`, better still with a lawyer in Bangladesh. Then fill in the four values in `apps/web/lib/privacy.ts`. The page, the footer link and the site map follow by themselves.
+2. Change `EARLY_ACCESS` in `apps/web/lib/site.ts`, and the answer to "Can I use it today?" in `apps/web/app/page.tsx`, only after step 4 works.
+3. Deploy, and check that `/privacy` opens.
+4. In the Google Cloud console, under the OAuth consent screen, add the home page and the privacy policy address, then choose **Publish app**. Sign in with an account that is not a test user.
+5. The free plan allows 100,000 Worker requests and 100,000 database writes a day. Public pages don't count, but each visit that is counted and each action in the app does. Past the limit the app stops until 00:00 UTC. Look at the numbers in the Cloudflare dashboard after each big post.

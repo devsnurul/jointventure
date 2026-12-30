@@ -9,7 +9,10 @@ export const SOURCE_URL = "https://github.com/devsnurul/jointventure";
 export const DESCRIPTION = "Free, open-source records for investment groups, clubs, savings groups and associations in Bangladesh: who paid, who owns what and where the money went.";
 
 /** Until Google approves the sign-in screen. Change the words here when everyone can sign in. */
-export const EARLY_ACCESS = { button: "Start with Google", note: "Early access: you sign in with Google, and for now that works only for people we have invited." } as const;
+export const EARLY_ACCESS = {
+  en: { button: "Start with Google", note: "Early access: you sign in with Google, and for now that works only for people we have invited." },
+  bn: { button: "Google দিয়ে শুরু করুন", note: "এখন আর্লি অ্যাক্সেস চলছে। সাইন ইন করতে হয় Google দিয়ে, আর আপাতত শুধু আমন্ত্রিত ব্যক্তিরাই ঢুকতে পারেন।" },
+} as const;
 
 export const OPEN_GRAPH = { type: "website", siteName: SITE_NAME, locale: "en_GB" } as const;
 
@@ -24,5 +27,9 @@ export const privatePage = (title: string): Metadata => ({ title, robots: { inde
 export function guidePage(path: Guide["path"]): Metadata {
   const guide = GUIDES.find((g) => g.path === path) as Guide;
   const page = publicPage(guide.title, path, guide.description);
-  return { ...page, title: { absolute: guide.title } };
+  const twin = "twin" in guide && { [guide.lang]: path, [guide.lang === "bn" ? "en" : "bn"]: guide.twin };
+  return {
+    ...page, title: { absolute: guide.title }, alternates: { canonical: path, ...(twin ? { languages: twin } : {}) },
+    openGraph: { ...page.openGraph, locale: guide.lang === "bn" ? "bn_BD" : "en_GB" },
+  };
 }

@@ -193,6 +193,15 @@ Importing opening balances came with v1.5.0.
 - [ ] Privacy page and account deletion, which both stores need
 - [ ] Google Play and App Store (developer accounts), push notifications (Firebase)
 
+### Next, being found and being watched
+
+- [x] Bangla pages for savings groups and profit sharing, linked with the English ones
+- [x] Visits, their sources and sign-up page views on the platform page, without cookies or an outside service
+- [x] A free check of the live site twice an hour
+- [x] A privacy page that is ready, and hidden until the owner fills in who runs the site
+- [ ] Released
+- [ ] Search Console and Bing Webmaster Tools set up by the owner
+
 **Done when:** staging has run a full cycle from membership to paid distribution, and every pre-launch item is complete.
 
 ## Needed from the owner

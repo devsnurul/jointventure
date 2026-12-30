@@ -1212,6 +1212,13 @@ export const integrityChecks = sqliteTable("integrity_checks", {
   problemsJson: text("problems_json").notNull(),
 });
 
+/** How often each public page was opened from each kind of place, per UTC day. Nothing here is about a person. */
+export const visits = sqliteTable(
+  "visits",
+  { day: text("day").notNull(), page: text("page").notNull(), source: text("source").notNull(), count: integer("count").notNull() },
+  (t) => [primaryKey({ columns: [t.day, t.page, t.source] })],
+);
+
 /** Notices about a person's own account, kept here only when the site cannot send email. */
 export const accountNotices = sqliteTable(
   "account_notices",

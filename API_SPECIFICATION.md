@@ -71,7 +71,8 @@ The paths suggested in the project brief are kept, but organization-owned ones a
 | `/organizations` | list mine, create |
 | `/membership-applications` | my applications: apply by short name, answer, withdraw |
 | `/notifications` | list (organizations, and `account` for security notices when the site has no email), mark all as read, `preferences` (which ones are also emailed) |
-| `/health` | service status |
+| `/health` | service status. `dailyCheck` says whether last night's check of the books ran and found nothing |
+| `/visits` | counts a visit to a public page |
 
 ### Under `/organizations/{orgId}`
 
