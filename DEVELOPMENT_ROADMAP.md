@@ -197,7 +197,7 @@ Importing opening balances came with v1.5.0.
 
 - [x] Visits, their sources and sign-up page views on the platform page, without cookies or an outside service
 - [x] A free check of the live site twice an hour
-- [x] A privacy page that is ready, and hidden until the owner fills in who runs the site
+- [x] A privacy policy approved by the owner, at `/privacy`
 - [ ] Released
 - [ ] Search Console and Bing Webmaster Tools set up by the owner
 

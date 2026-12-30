@@ -61,7 +61,7 @@ const QUESTIONS: Question[] = [
   ["Does everyone in a club need an account?", "No. The member register holds people without an account, such as children and players. Someone who has an account can be linked to their own record, and then sees their own fees and events."],
   ["Can a club also invest?", "Yes. You choose which features are on in the settings. A club can run funds, and an investment group can keep a member register. Turning a feature off hides its pages and keeps the records."],
   ["Is it ready for real money?", "Not yet. Try it with sample figures first. An independent security test and a review by an accountant have not been done yet."],
-  ["Can I use it today?", "It is in early access. You sign in with Google, and for now that works only for people we have invited. We plan to open it to everyone. That needs a published privacy policy first."],
+  ["Can I use it today?", "It is in early access. You sign in with Google, and for now that works only for people we have invited. We plan to open it to everyone."],
   ["Is there an app for my phone?", "Yes, for Android. You download it from the install page. On an iPhone, you add the site to your home screen, and it opens like an app. An App Store version is not out yet."],
   ["Does it do loans or savings with interest?", "No. It keeps members, fees, funds and double-entry books. It has no loans, instalments, passbooks or interest."],
   ["What does it cost?", "Nothing. It is free for everyone, with no paid version, and the code is public on GitHub. If it helps you, you can buy the maker a coffee."],
