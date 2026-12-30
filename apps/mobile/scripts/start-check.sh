@@ -10,12 +10,26 @@ fail() {
   echo "::error::$1"
   exit 1
 }
+# Taps what has this text in the last look at the screen.
+tap() {
+  center=$(adb shell cat /sdcard/w.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"$1\"" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  set -- $center
+  [ $# = 4 ] || return 1
+  adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
 see() {
   for _ in $(seq 1 30); do
     # A slow emulator sometimes puts "System UI isn't responding" over everything. That is not the app.
     adb shell dumpsys window | grep mCurrentFocus | grep -q "Application Not Responding: com.android" && adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null && adb shell input keyevent KEYCODE_ENTER
     adb shell rm -f /sdcard/w.xml
     adb shell uiautomator dump /sdcard/w.xml > /dev/null 2>&1 && adb shell cat /sdcard/w.xml | grep -q "$1" && return 0
+    # Other parts of the emulator, such as its home screen, can stop too and cover the app. Close them and bring the app back. When it is the app itself, that is a real failure.
+    stopped=$(adb shell cat /sdcard/w.xml 2> /dev/null | grep -oE 'text="[^"]* isn[^"]*t responding"' | head -1)
+    case "$stopped" in
+      "") ;;
+      *"Joint Venture"*) fail "The app stopped responding" ;;
+      *) echo "::notice::Closed a message that is not from the app: $stopped"; tap 'Close app'; sleep 2; adb shell am start -n "$app/.MainActivity" > /dev/null ;;
+    esac
     sleep 2
   done
   fail "Did not see: $1"
@@ -36,10 +50,7 @@ adb shell "am start -a android.intent.action.VIEW -d 'space.jointventure.app://s
 sleep 3
 see 'Sign in'
 # The button opens the phone's own browser, not a page inside the app.
-center=$(adb shell cat /sdcard/w.xml | tr '>' '\n' | grep -E '(text|content-desc)="Sign in"' | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
-set -- $center
-[ $# = 4 ] || fail "No place for the button: $center"
-adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+tap 'Sign in' || fail "No place for the button: $center"
 sleep 8
 top=$(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity')
 adb exec-out screencap -p > "$out/android-browser.png"
